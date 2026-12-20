@@ -217,14 +217,17 @@
       }
       .send-btn svg { width: 1.2rem; height: 1.2rem; }
       .send-btn:disabled { opacity: 0.4; }
-      .control-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+      /* Three zones: direction toggle left, mic centered, status/actions right. */
+      .control-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
       .mic-btn {
-        width: 2.75rem; height: 2.75rem; min-height: 2.75rem; flex: none;
+        grid-column: 2; justify-self: center;
+        width: 3.25rem; height: 3.25rem; min-height: 3.25rem; flex: none;
         border-radius: 50%; border: none; padding: 0;
         display: flex; align-items: center; justify-content: center;
         background: var(--accent); color: var(--on-accent);
       }
-      .mic-btn svg { width: 1.3rem; height: 1.3rem; }
+      .mic-btn svg { width: 1.55rem; height: 1.55rem; }
+      .dock-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 0.5rem; min-width: 0; width: 100%; }
       .mic-btn.recording { background: var(--record); color: var(--on-record); animation: pulse-ring 1.6s ease-out infinite; }
       @keyframes pulse-ring {
         0% { box-shadow: 0 0 0 0 rgba(228,87,46,0.45); }
@@ -233,6 +236,7 @@
       }
       @media (prefers-reduced-motion: reduce) { .mic-btn.recording, .mic-btn.needs-tap { animation: none; } .spinner { animation-duration: 1.6s; } }
       .dir-group {
+        grid-column: 1; justify-self: start;
         display: flex; align-items: center; gap: 0.25rem; flex: none;
         border: 1px solid var(--border); background: var(--bg);
         border-radius: 999px; padding: 0.25rem;
@@ -252,11 +256,11 @@
       /* Auto-restart was blocked (WebKit gesture rule): the mic grows
          into a big, obvious tap target instead of pretending to listen. */
       .mic-btn.needs-tap {
-        width: 3.5rem; height: 3.5rem; min-height: 3.5rem;
+        width: 3.75rem; height: 3.75rem; min-height: 3.75rem;
         background: var(--record); color: var(--on-record);
         animation: pulse-ring 1.6s ease-out infinite;
       }
-      .mic-btn.needs-tap svg { width: 1.6rem; height: 1.6rem; }
+      .mic-btn.needs-tap svg { width: 1.8rem; height: 1.8rem; }
       .resume-btn {
         flex: none; border: none; border-radius: 999px;
         background: var(--record); color: var(--on-record);
@@ -404,13 +408,13 @@
           <h2>使用方式</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>方向自己選：輸入列旁邊就是「中→日／日→中」切換鈕，對話中隨時點、立刻生效。</li>
+              <li>打字輸入不用切換方向：輸入中文就翻成日文、輸入日文就翻成中文，程式會自己判斷。輸入列旁的「中→日／日→中」切換鈕只影響麥克風說話辨識要聽哪一種語言。</li>
               <li>在下方輸入框打字，按送出就會翻譯，一句一張卡片：譯文大字在前、原文小字在後。</li>
               <li>點一下卡片的譯文可以改字、點原文可以修改後重新翻譯；垃圾桶可以刪掉單句。</li>
-              <li>iPhone 說話輸入：可以直接按下方麥克風鈕說話；iOS 有時不讓程式在每句結束後自動重新開始聆聽，畫面出現「點一下繼續說」時，點一下麥克風就能接著說下一句。也可以改用鍵盤上的麥克風圖示聽寫，再按送出翻譯。</li>
+              <li>iPhone 說話輸入：按下方麥克風鈕說一句，翻完後畫面會出現「點一下繼續說」，點一下再說下一句 — iOS 不允許程式自動接著重開聆聽，所以在 iPhone 上固定是一句點一次，這是正常流程、不是卡住。也可以改用鍵盤上的麥克風圖示聽寫，再按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中如果卡住（一直顯示等待說話、講話沒反應），直接點一下麥克風鈕：它會把辨識器整個重置並重新開始聽，不用關掉重開。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web3</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web5</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
             </ul>
@@ -421,9 +425,9 @@
           <h2>目前限制</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>iOS Safari 的語音辨識在每句結束後，系統可能不允許程式自動重新開始聆聽；這時麥克風鈕會變大並顯示「點一下繼續說」，點一下就能繼續下一句，不是故障。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）通常會自動接續，可以連續說很多句。</li>
+              <li>iOS Safari 不允許程式在每句結束後自動重新開始聆聽（自動重開會被系統默默吞掉或變成聽不到聲音的假聆聽），所以 iPhone 上固定是一句點一次：每句說完，麥克風鈕會變大並顯示「點一下繼續說」，點一下就能繼續下一句。這是 iOS 的平台限制、不是故障；程式不會再假裝自動接續而卡在等待說話。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）通常會自動接續，可以連續說很多句。</li>
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
-              <li>沒有自動偵測語種：輸入前請先用輸入列旁的切換鈕選好方向。</li>
+              <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
             </ul>
           </div>
@@ -444,7 +448,7 @@
           </div>
           <form class="input-row" id="input-form">
             <label class="sr-only" for="input-text">要翻譯的文字</label>
-            <textarea id="input-text" rows="2" placeholder="輸入中文，按送出翻譯…"></textarea>
+            <textarea id="input-text" rows="2" placeholder="輸入中文或日文，按送出自動翻譯…"></textarea>
             <button type="submit" class="send-btn" id="btn-send" aria-label="送出翻譯">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
             </button>
@@ -457,9 +461,11 @@
               <button type="button" id="dir-zh2ja" aria-pressed="true" aria-label="中文翻日文">中→日</button>
               <button type="button" id="dir-ja2zh" aria-pressed="false" aria-label="日文翻中文">日→中</button>
             </div>
-            <p class="dock-status" id="dock-status" role="status">打字輸入，或用鍵盤聽寫</p>
-            <button type="button" class="commit-btn" id="btn-commit" hidden>翻這句</button>
-            <button type="button" class="resume-btn" id="btn-resume" hidden>點一下繼續說</button>
+            <div class="dock-right">
+              <p class="dock-status" id="dock-status" role="status">打字輸入，或用鍵盤聽寫</p>
+              <button type="button" class="commit-btn" id="btn-commit" hidden>翻這句</button>
+              <button type="button" class="resume-btn" id="btn-resume" hidden>點一下繼續說</button>
+            </div>
           </div>
         </div>
       </div>
@@ -510,7 +516,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web3";
+      var APP_BUILD = "2026-12-20-web5";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -990,7 +996,7 @@
         state.pending.forEach(function (p) { html += pendingCardHTML(p); });
         if (awaitingTap) {
           html += '<article class="live-card"><p class="live-head"><span class="live-dot"></span>上一句完成了</p>' +
-            '<p class="live-text">這支手機不讓程式自動接著聽下一句。點一下下方變大的麥克風鈕（或「點一下繼續說」），就能接著說下一句。</p></article>';
+            '<p class="live-text">點一下下方變大的麥克風鈕（或「點一下繼續說」），就能接著說下一句。在 iPhone 上每一句點一次是正常流程，不是卡住。</p></article>';
         }
         if (state.listening && state.interim) {
           html += '<article class="live-card" aria-live="polite"><p class="live-head"><span class="live-dot' + (state.hearing ? " on" : "") + '"></span>辨識中 — ' + (state.direction === "zh2ja" ? "中文" : "日文") + "</p>" +
@@ -1006,6 +1012,17 @@
       }
 
       /* ============ translation pipeline ============ */
+      /* Typed input ignores the direction toggle: detect the language
+         of what was actually typed and translate that way. Any kana
+         (hiragana / katakana / halfwidth katakana) means Japanese;
+         Han characters without kana means Chinese. Text with neither
+         (codes, digits, latin only) falls back to the toggle, which
+         still governs voice recognition. */
+      function detectTypedDirection(text) {
+        if (/[぀-ヿｦ-ﾝ]/.test(text)) return "ja2zh";
+        if (/[一-鿿㐀-䶿豈-﫿]/.test(text)) return "zh2ja";
+        return null;
+      }
       var tempCounter = 0;
       function processSentence(text, direction) {
         var trimmed = (text || "").trim();
@@ -1110,7 +1127,7 @@
       function renderDirection() {
         els.dirZh.setAttribute("aria-pressed", state.direction === "zh2ja" ? "true" : "false");
         els.dirJa.setAttribute("aria-pressed", state.direction === "ja2zh" ? "true" : "false");
-        els.input.placeholder = state.direction === "zh2ja" ? "輸入中文，按送出翻譯…" : "日本語を入力して送信…";
+        els.input.placeholder = "輸入中文或日文，按送出自動翻譯…";
         if (!state.listening && !awaitingTap) {
           els.dockStatus.textContent = srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫";
         }
@@ -1178,7 +1195,7 @@
         }
         hideDockAlert();
         els.input.value = "";
-        processSentence(text, state.direction);
+        processSentence(text, detectTypedDirection(text) || state.direction);
       });
       $("ios-hint-go").addEventListener("click", function () { els.input.focus(); });
       function showDockAlert(msg) {
@@ -1348,6 +1365,19 @@
         return w.SpeechRecognition || w.webkitSpeechRecognition || null;
       }
       var srSupported = getSRCtor() !== null;
+      /* iOS detection (web4): on iPhone/iPad Safari, a programmatic
+         restart loses the user-gesture activation during the deferred
+         relaunch, so auto-continuation is unreliable by platform design
+         — and web3's behaviour detection missed the case where the
+         auto-restarted session fires onstart (looks "confirmed") yet
+         never delivers any speech, looping silent restarts behind a
+         fake "waiting" label forever. On iOS this engine therefore
+         does not attempt auto-restart at all: every session end goes
+         straight to the explicit tap-to-continue state, so the flow is
+         one tap per sentence and can never sit dead on "waiting". */
+      var IS_IOS = /iP(?:hone|ad|od)/.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+      var IS_IOS_SR = IS_IOS && srSupported;
 
       /* Session engine — rewritten after the "stuck on 等待說話" reports.
          The old build ran one continuous=true session; on mobile WebKit
@@ -1404,6 +1434,7 @@
       var sessionFromGesture = false;
       var autoThrowCount = 0;
       var sessionLastConfirmAt = 0; /* last onstart/onresult/onerror/onaudiostart — 0 = never confirmed */
+      var stoppingAt = 0; /* when abort() was asked to end the session — WebKit may never answer with onend */
 
       function noteHearing() {
         sessionConfirmed = true;
@@ -1505,7 +1536,7 @@
         sessionFromGesture = !!fromGesture;
         rec.lang = SRC_LANG[state.direction];
         try { rec.continuous = false; } catch (e) {}
-        rec.interimResults = true;
+        try { rec.interimResults = true; } catch (e) {}
         try { rec.maxAlternatives = 1; } catch (e) {}
         sessionGotResult = false;
         lastErrorCode = "";
@@ -1580,6 +1611,7 @@
           if (recog !== rec) return;
           recog = null;
           sessionState = "idle";
+          stoppingAt = 0;
           var livedMs = Date.now() - sessionStartedAt;
           var wasConfirmed = sessionConfirmed;
           var wasGesture = sessionFromGesture;
@@ -1588,6 +1620,14 @@
             registerDeadSession(lastErrorCode);
           }
           if (!desiredListening) { updateMicUI(); renderStream(); return; }
+          if (IS_IOS_SR) {
+            /* iOS (web4): never attempt a programmatic restart — it
+               either gets silently swallowed or starts deaf. Whatever
+               this session did (got a sentence, timed out, errored),
+               hand control back with an explicit tap prompt. */
+            enterAwaitingTap();
+            return;
+          }
           if (!wasConfirmed && !wasGesture) {
             /* This auto-restart ended without ever confirming it was
                alive — WebKit silently swallowed it. Don't loop more
@@ -1601,6 +1641,7 @@
         };
         recog = rec;
         sessionState = "starting";
+        stoppingAt = 0;
         sessionStartedAt = Date.now();
         lastEventAt = Date.now();
         try {
@@ -1642,8 +1683,10 @@
       function endCurrentSession() {
         if (!recog || sessionState === "stopping") return;
         sessionState = "stopping";
+        stoppingAt = Date.now();
         try { recog.abort(); } catch (e) {}
-        /* onend stays attached and drives the relaunch. */
+        /* onend stays attached and drives the relaunch — unless the
+           browser never fires it, which the watchdog below covers. */
       }
       function settleInterim() {
         var text = interimText.trim();
@@ -1777,6 +1820,20 @@
           var idleMs = now - lastChangeAt;
           if (idleMs > (/[。！？.!?…~]$/.test(text) ? 900 : 1400)) { settleInterim(); return; }
         }
+        if (sessionState === "stopping" && stoppingAt && now - stoppingAt > 3000) {
+          /* abort() was called 3s ago and onend never arrived — the
+             session is a zombie in "stopping" and no other watchdog
+             branch covers that state (a likely piece of the iOS hang:
+             the UI sits on "waiting" while the engine waits for an
+             onend that will never come). Force-tear it down, then
+             hand over per platform: iOS / auto sessions go to the tap
+             prompt, gesture sessions elsewhere relaunch. */
+          var wasStoppingGesture = sessionFromGesture;
+          killSession();
+          if (IS_IOS_SR || !wasStoppingGesture) { enterAwaitingTap(); return; }
+          if (desiredListening) scheduleRelaunch(300);
+          return;
+        }
         if ((sessionState === "starting" || sessionState === "active") && !sessionLastConfirmAt && now - sessionStartedAt > 2500) {
           /* No onstart/onresult/onerror/onaudiostart at all within
              2.5s of launch while we still want to listen: this session
@@ -1795,11 +1852,20 @@
              tap-to-continue instead of retrying behind "waiting". */
           var wasGestureStart = sessionFromGesture;
           killSession();
-          if (!wasGestureStart) { enterAwaitingTap(); return; }
+          if (!wasGestureStart || IS_IOS_SR) { enterAwaitingTap(); return; }
           registerDeadSession(lastErrorCode);
           if (desiredListening) scheduleRelaunch(400);
         } else if (sessionState === "active" && !text && !state.hearing && now - lastEventAt > 9000) {
+          /* A session that fired onstart but then stayed totally
+             silent for 9s is deaf, not "waiting". web3 relaunched it
+             silently here, which looped forever on iOS (onstart kept
+             "confirming" sessions that never heard anything). An
+             auto-started or iOS session in this state is judged
+             blocked: surface the tap prompt instead of looping. Only
+             a gesture-started non-iOS session gets a silent relaunch. */
+          var wasAutoSilent = !sessionFromGesture;
           killSession();
+          if (wasAutoSilent || IS_IOS_SR) { enterAwaitingTap(); return; }
           if (desiredListening) scheduleRelaunch(300);
         }
       }, 500);
@@ -1811,6 +1877,13 @@
           if (desiredListening) { stopListening(); resumeOnVisible = true; }
         } else if (resumeOnVisible) {
           resumeOnVisible = false;
+          if (IS_IOS_SR) {
+            /* Returning from lock screen / app switch is not a user
+               gesture, and iOS would swallow a programmatic start —
+               prompt for a tap instead of reviving a dead mic. */
+            enterAwaitingTap();
+            return;
+          }
           /* Not a user gesture: if this browser refuses programmatic
              starts, the confirmation check flips the UI to
              tap-to-continue rather than reviving a dead mic. */

@@ -450,7 +450,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web8</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web9</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -462,7 +462,8 @@
           <h2>目前限制</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>iOS（iPhone／iPad）使用伺服器串流辨識（AssemblyAI），需要網路，連線期間依時間計費（目前為試用額度）；按停止、切換分頁／切 App、或靜默 60 秒都會自動斷線並停止麥克風。辨識服務回報的語言只供參考，不會自動切換翻譯方向，方向以切換鈕為準；辨識出的中文可能為簡體，本版先照原文顯示（驗證項目）。非 iOS 的瀏覽器（例如 Android／桌面 Chrome）維持瀏覽器內建辨識，通常會自動接續，可以連續說很多句。</li>
+              <li>iOS（iPhone／iPad）使用伺服器串流辨識（AssemblyAI），需要網路，連線期間依時間計費（目前為試用額度）；按停止、切換分頁／切 App、或靜默 60 秒都會自動斷線並停止麥克風。辨識服務回報的語言只供參考，不會自動切換翻譯方向，方向以切換鈕為準；辨識出的中文會先在 App 內自動轉成繁體，再顯示、再翻譯。非 iOS 的瀏覽器（例如 Android／桌面 Chrome）維持瀏覽器內建辨識，通常會自動接續，可以連續說很多句。</li>
+              <li>辨識與翻譯得到的中文都會自動逐字轉成繁體（簡→繁字元對照表內嵌在 App 裡，離線也能轉）；少數字是一字多義——例如「后」可能是「後」或王后、「发」可能是「發」或頭髮的「髮」、「干」可能是「幹」或乾淨的「乾」——轉換只取最常見的對應，若轉錯，點一下卡片就能手動修正。</li>
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
               <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
@@ -564,7 +565,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web8";
+      var APP_BUILD = "2026-12-20-web9";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -604,6 +605,58 @@
       ];
       var FEMALE_HINTS = ["kyoko", "o-ren", "oren", "mei-jia", "meijia", "ting-ting", "tingting", "sin-ji", "sinji", "yuki", "female", "女"];
       var MALE_HINTS = ["otoya", "hattori", "ichiro", "yu-shu", "yushu", "male", "男"];
+
+      /* ============ Simplified → Traditional Chinese (s2t) ============ */
+      /* AssemblyAI hears Mandarin in Simplified characters, and the
+         free translation endpoint occasionally answers ja→zh in
+         Simplified too. This embedded character table (based on
+         OpenCC's STCharacters, most-common reading for one-to-many
+         characters like 后→後 / 发→發 / 干→幹) converts Chinese text
+         to Traditional fully offline — no CDN, no API call.
+         s2t must ONLY ever be applied to Chinese text, at exactly two
+         call sites: (a) a finalized Chinese streaming transcript
+         before it enters processSentence, and (b) the raw ja→zh
+         translation output before protected codes / glossary terms
+         are restored. It must NEVER touch Japanese text — it would
+         rewrite Japanese kanji (e.g. 確認する's 确/认 lookalikes). */
+      var S2T_PAIRS = [
+        "爱愛 办辦 宝寶 饱飽 备備 贝貝 笔筆 闭閉 边邊 变變 标標 别別 宾賓 补補 参參 仓倉 产產 长長 尝嘗 车車 彻徹 尘塵 称稱 诚誠 迟遲 冲衝 丑醜 处處 触觸 传傳 创創 从從 错錯",
+        "达達 带帶 贷貸 单單 担擔 胆膽 弹彈 当當 档檔 导導 灯燈 敌敵 递遞 点點 电電 垫墊 钓釣 调調 叠疊 钉釘 订訂 冻凍 斗鬥 独獨 读讀 赌賭 断斷 对對 队隊 吨噸 夺奪",
+        "恶惡 尔爾 饵餌 贰貳 发發 范範 饭飯 飞飛 费費 坟墳 奋奮 愤憤 丰豐 凤鳳 肤膚 辐輻 抚撫 辅輔 赋賦 复復 负負 妇婦 盖蓋 干幹 赶趕 个個 巩鞏 贡貢 购購 够夠 顾顧 挂掛 关關 观觀 馆館 贯貫 广廣 规規 轨軌 柜櫃 贵貴 滚滾 国國 过過",
+        "骇駭 汉漢 吓嚇 后後 护護 沪滬 户戶 华華 画畫 怀懷 坏壞 欢歡 还還 环環 毁毀 会會 绘繪 贿賄 秽穢 汇匯 讳諱 伙夥 货貨 获獲",
+        "击擊 机機 积積 极極 际際 继繼 绩績 夹夾 价價 艰艱 监監 见見 荐薦 剑劍 将將 讲講 奖獎 浆漿 浇澆 骄驕 脚腳 搅攪 觉覺 洁潔 届屆 仅僅 尽盡 进進 茎莖 惊驚 径徑 净淨 竞競 旧舊 举舉 剧劇 据據 惧懼 卷捲 决決 绝絕 军軍",
+        "开開 凯凱 颗顆 壳殼 课課 恳懇 垦墾 夸誇 块塊 宽寬 亏虧 扩擴",
+        "来來 赖賴 蓝藍 栏欄 懒懶 烂爛 捞撈 劳勞 乐樂 类類 离離 礼禮 丽麗 厉厲 励勵 历歷 隶隸 俩倆 联聯 莲蓮 连連 镰鐮 怜憐 练練 谅諒 疗療 辽遼 猎獵 临臨 邻鄰 赁賃 灵靈 岭嶺 领領 馏餾 刘劉 陆陸 录錄 虑慮 滤濾 绿綠 峦巒 孪孿 滦灤 乱亂 抡掄 轮輪 伦倫 仑崙 沦淪 纶綸 论論 萝蘿 罗羅 逻邏 锣鑼 箩籮 骡騾 骆駱",
+        "妈媽 买買 卖賣 迈邁 麦麥 脉脈 满滿 蛮蠻 门門 闷悶 们們 锰錳 梦夢 弥彌 觅覓 绵綿 庙廟 灭滅 鸣鳴 铭銘 谬謬 亩畝",
+        "难難 鸟鳥 聂聶 镊鑷 镍鎳 宁寧 泞濘 农農 闹鬧 恼惱 脑腦 纳納 馁餒 拟擬 酿釀",
+        "欧歐 鸥鷗 呕嘔",
+        "盘盤 辟闢 苹蘋 凭憑 扑撲 朴樸 铺鋪 仆僕 飘飄 贫貧 频頻 骗騙",
+        "启啟 签簽 迁遷 佥僉 潜潛 浅淺 谴譴 堑塹 枪槍 墙牆 蔷薔 强強 抢搶 锹鍬 桥橋 乔喬 侨僑 翘翹 窍竅 寝寢 庆慶 琼瓊 穷窮 趋趨 区區 驱驅 颧顴 权權 劝勸 确確",
+        "让讓 扰擾 热熱 认認 绒絨 荣榮 锐銳 闰閏 润潤",
+        "洒灑 伞傘 丧喪 骚騷 扫掃 涩澀 杀殺 纱紗 筛篩 晒曬 删刪 陕陝 赡贍 伤傷 赏賞 烧燒 绍紹 赊賒 摄攝 谁誰 绅紳 审審 渗滲 肾腎 胜勝 绳繩 圣聖 师師 狮獅 湿濕 时時 蚀蝕 实實 识識 驶駛 势勢 释釋 饰飾 视視 寿壽 兽獸 枢樞 赎贖 属屬 数數 术術 树樹 竖豎 帅帥 双雙 税稅 顺順 说說 硕碩 丝絲 饲飼 耸聳 讼訟 诵誦 苏蘇 诉訴 肃肅 随隨 岁歲 孙孫 损損 笋筍 缩縮 锁鎖",
+        "态態 摊攤 贪貪 滩灘 瘫癱 坛壇 谈談 叹嘆 汤湯 涛濤 绦縧 讨討 誊謄 阗闐 条條 贴貼 铁鐵 听聽 团團",
+        "万萬 为為 韦韋 卫衛 围圍 违違 伟偉 伪偽 纬緯 苇葦 诿諉 谓謂 温溫 无無 芜蕪 妩嫵 庑廡 怃憮 误誤 雾霧",
+        "习習 戏戲 细細 虾蝦 峡峽 侠俠 狭狹 辖轄 厦廈 显顯 险險 宪憲 馅餡 县縣 响響 乡鄉 详詳 项項 销銷 晓曉 协協 胁脅 谐諧 写寫 泻瀉 谢謝 锌鋅 衅釁 兴興 须須 虚虛 许許 叙敘 绪緒 续續 轩軒 悬懸 选選 镟鏇 锨鍁 绚絢 学學 勋勳 熏燻 寻尋 驯馴 询詢 逊遜 讯訊",
+        "压壓 亚亞 哑啞 讶訝 轧軋 垭埡 阀閥 盐鹽 严嚴 颜顏 阉閹 厌厭 砚硯 彦彥 艳豔 验驗 鸯鴦 杨楊 阳陽 养養 痒癢 样樣 药藥 爷爺 页頁 业業 叶葉 谒謁 医醫 仪儀 贻貽 遗遺 义義 亿億 忆憶 艺藝 议議 异異 译譯 诣詣 谊誼 镒鎰 镱鐿 阴陰 饮飲 隐隱 应應 莺鶯 婴嬰 鹦鸚 荧熒 萤螢 营營 莹瑩 萦縈 荥滎 颖穎 拥擁 佣傭 涌湧 优優 忧憂 邮郵 铀鈾 犹猶 游遊 诱誘 于於 舆輿 余餘 谕諭 愈癒 狱獄 语語 驭馭 郁鬱 渊淵 园園 圆圓 辕轅 员員 愿願 远遠 约約 跃躍 钥鑰 悦悅 阅閱 粤粵 云雲 匀勻 陨隕 运運 郧鄖 晕暈 蕴蘊 韵韻 酝醞 愠慍 韫韞",
+        "杂雜 载載 攒攢 赞讚 暂暫 脏髒 凿鑿 枣棗 责責 择擇 则則 泽澤 赜賾 贼賊 赠贈 闸閘 诈詐 斋齋 债債 斩斬 盏盞 崭嶄 辗輾 战戰 绽綻 帐帳 账賬 胀脹 着著 诏詔 赵趙 辙轍 辄輒 锗鍺 这這 针針 侦偵 诊診 阵陣 镇鎮 争爭 挣掙 睁睜 狰猙 筝箏 证證 诤諍 郑鄭 织織 执執 纸紙 挚摯 质質 掷擲 滞滯 钟鐘 肿腫 种種 众眾 诌謅 轴軸 皱皺 骤驟 诛誅 诸諸 铢銖 猪豬 贮貯 铸鑄 筑築 驻駐 赚賺 馔饌 妆妝 庄莊 桩樁 装裝 壮壯 状狀 锥錐 坠墜 赘贅 缀綴 准準 浊濁 诼諑 资資 渍漬 综綜 踪蹤 鬃鬃 总總 纵縱 诅詛 组組 钻鑽",
+        "么麼 吗嗎 两兩 红紅 号號 码碼 计計 划劃 该該 经經 现現 间間 简簡 烦煩 报報 转轉 银銀 楼樓 层層 风風 采採 额額 厕廁 钱錢 体體 颈頸 饿餓 虫蟲 鱼魚 鸡雞 鸭鴨 鹅鵝 饺餃 饼餅 酱醬 烟煙 龙龍 马馬 气氣 刚剛 结結 构構 题題 预預 败敗 毕畢 并並 却卻 虽雖 给給 轻輕 软軟 齐齊 与與 节節 腊臘 厂廠 厅廳 厨廚 卧臥 场場 头頭 脸臉 东東 骑騎 肠腸 内內 库庫 币幣 兑兌 储儲 检檢 测測 试試 换換 络絡 网網 线線 维維 设設 帮幫 请請 问問 话話"
+      ].join(" ");
+      var S2T_MAP = (function () {
+        var m = {};
+        S2T_PAIRS.split(" ").forEach(function (tok) {
+          if (tok.length === 2) m[tok.charAt(0)] = tok.charAt(1);
+        });
+        return m;
+      })();
+      function s2t(text) {
+        if (!text) return text;
+        var out = "";
+        for (var i = 0; i < text.length; i++) {
+          var c = text.charAt(i);
+          out += S2T_MAP[c] || c;
+        }
+        return out;
+      }
 
       /* ============ state ============ */
       var settings = Object.assign(
@@ -931,6 +984,13 @@
           });
         }
         return attempt(0).then(function (translated) {
+          /* The free endpoint occasionally answers ja→zh in
+             Simplified characters: convert its raw output to
+             Traditional BEFORE the protected codes and glossary
+             terms are restored, so machine codes and the user's own
+             specified terms come back verbatim. Japanese output
+             (zh2ja) never passes through s2t. */
+          if (direction === "ja2zh") translated = s2t(translated);
           var restored = restoreGlossary(restoreCodes(translated, prot.map), prepared.map);
           var finalText = applyCorrections(applyTone(restored.text.trim(), direction), direction, rawText);
           return { translation: finalText, glossaryApplied: restored.applied };
@@ -2232,6 +2292,15 @@
               stream.lastActivity = Date.now();
               if (msg.language_code) stream.lastLang = msg.language_code; /* reference only */
               var text = (msg.transcript || "").trim();
+              /* The stream was opened for the toggle's source
+                 language: zh2ja means the speaker is Chinese, and
+                 AssemblyAI returns that Chinese in Simplified
+                 characters — convert to Traditional BEFORE the
+                 transcript is previewed, committed, stored, run
+                 through code normalization, or matched against the
+                 glossary. ja2zh turns are Japanese and must never
+                 pass through s2t (it would rewrite Japanese kanji). */
+              if (state.direction === "zh2ja") text = s2t(text);
               if (msg.end_of_turn) {
                 if (text) commitUtterance(text);
                 state.interim = "";

@@ -143,6 +143,10 @@
         display: inline-block; border-radius: 999px; background: var(--surface-alt);
         padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; color: var(--dim);
       }
+      .similar-badge {
+        display: inline-block; border-radius: 999px; background: var(--surface-alt);
+        padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; color: var(--gold);
+      }
       .shared-badge {
         display: inline-block; border-radius: 999px; background: var(--accent); color: var(--on-accent);
         padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: 0.1rem;
@@ -450,9 +454,9 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web9</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-21-web10</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
-              <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。</li>
+              <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
             </ul>
           </div>
@@ -468,6 +472,7 @@
               <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
               <li>共通池同步需要網路；離線或同步失敗時會自動只用這台裝置的本機詞彙與修正，翻譯照常進行，不會跳錯誤。沒傳成功的詞彙或修正會先排隊，下次開啟時自動補傳。</li>
+              <li>相似句套用已支援：新句與過去修正過的句子只差數字、日期或台號代號（例如 A01→B07、3 台→5 台、12月5日→1月20日）時，會直接套用該筆修正並換上新句的值，不必呼叫翻譯服務，離線也能套用；實詞不同（例如「昨天」變「今天」）不會套用，譯文裡的變數對不上位時也會放棄套用、照常翻譯。</li>
             </ul>
           </div>
         </div>
@@ -565,7 +570,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web9";
+      var APP_BUILD = "2026-12-21-web10";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -781,6 +786,87 @@
         });
         return out;
       }
+
+      /* ============ similar-sentence correction matching ============ */
+      /* SIMILAR-BEGIN (the offline logic tests extract this block) */
+      /* A stored correction remembers one exact (digit-masked) source.
+         This layer generalizes it: the new sentence and the stored
+         masked source are both reduced to a "skeleton" in which
+         numbers (Arabic/fullwidth/CJK), dates, and machine codes
+         (A01, J05, A~E ranges, masked A*) become typed placeholders
+         while every other character must match exactly. A real-word
+         change （昨天→今天） therefore changes the skeleton and never
+         matches; only number/date/code differences keep it. On a
+         skeleton match, the stored corrected text is reused with its
+         own variable slots refilled position-by-position with the new
+         sentence's values. If the corrected text's slots do not line
+         up (different count, or a code slot facing a number slot),
+         the match is abandoned — never force-fit — and the sentence
+         goes through the normal translation path. Candidates are
+         tried most-recent-first: this device's corrections newest
+         first, then the shared pool (already newest-first). */
+      var SKELETON_SRC =
+        "([0-9０-９]{4}[-/年][0-9０-９]{1,2}[-/月][0-9０-９]{1,2}日?|\\*年\\*月\\*日|[0-9０-９]{1,2}月[0-9０-９]{1,2}日|\\*月\\*日|[零〇一二三四五六七八九十]+月[零〇一二三四五六七八九十]+日)" +
+        "|([A-Za-z][0-9０-９]{1,3}|[A-Za-z][~～〜][A-Za-z]|[A-Za-z]\\*+|[A-Za-z](?=[區区倉仓]))" +
+        "|([0-9０-９]+(?:,[0-9０-９]{3})*(?:\\.[0-9０-９]+)?|\\*+|[零〇一二三四五六七八九十百千萬億兩]+)";
+      /* A lone CJK numeral character is often part of an ordinary
+         word, not a quantity （零 in 零件， 一 in 一起/一般）. It only
+         counts as a variable when it behaves like a quantity: followed
+         by a measure/unit character （三台、五個、第三名）, while
+         two-or-more-character numerals （十二、二十、三百） always count.
+         The compound list is checked first so 零件 never becomes a
+         variable even though 件 is a measure character. */
+      var NONNUM_COMPOUNDS = ["零件", "一起", "一般", "一直", "一定", "一樣", "一邊", "一旦", "一些", "一向", "一再", "萬一"];
+      var MEASURE_CHARS = "台個件次元円月日年時分秒人本枚冊套組箱瓶杯碗盤張顆粒條根支把朵頭隻匹層樓號室種名";
+      function skeletonize(text) {
+        var vars = [];
+        var src = String(text == null ? "" : text);
+        var skeleton = src.replace(new RegExp(SKELETON_SRC, "g"), function (m, gDate, gCode, gNum, offset) {
+          if (gNum && m.length === 1 && /[零〇一二三四五六七八九十百千萬億兩]/.test(m)) {
+            if (NONNUM_COMPOUNDS.indexOf(src.slice(offset, offset + 2)) >= 0) return m;
+            var next = src.charAt(offset + 1);
+            var prev = offset > 0 ? src.charAt(offset - 1) : "";
+            if (prev !== "第" && !(next && MEASURE_CHARS.indexOf(next) >= 0)) return m;
+          }
+          vars.push({ value: m, kind: gCode ? "code" : "value", start: offset, end: offset + m.length });
+          return "\u0001" + (gCode ? "C" : "V") + "\u0002";
+        });
+        return { skeleton: skeleton, vars: vars };
+      }
+      function findSimilarCorrection(sourceText, direction) {
+        var sk = skeletonize(sourceText);
+        if (!sk.vars.length) return null;
+        /* A bare code/number with almost no real wording around it
+           must not pattern-match anything. */
+        if (sk.skeleton.replace(/\u0001[CV]\u0002/g, "").trim().length < 2) return null;
+        var pool = [];
+        for (var i = localCorrections.length - 1; i >= 0; i--) pool.push(localCorrections[i]);
+        state.sharedCorrections.forEach(function (c) { pool.push(c); });
+        for (var j = 0; j < pool.length; j++) {
+          var c = pool[j];
+          if (!c || c.direction !== direction || !c.corrected) continue;
+          var csk = skeletonize(c.source_masked);
+          if (csk.skeleton !== sk.skeleton || csk.vars.length !== sk.vars.length) continue;
+          var corr = String(c.corrected);
+          var tsk = skeletonize(corr);
+          if (tsk.vars.length !== sk.vars.length) continue;
+          var aligned = true;
+          for (var k = 0; k < sk.vars.length; k++) {
+            if (tsk.vars[k].kind !== sk.vars[k].kind) { aligned = false; break; }
+          }
+          if (!aligned) continue;
+          var out = "";
+          var last = 0;
+          tsk.vars.forEach(function (v, idx) {
+            out += corr.slice(last, v.start) + sk.vars[idx].value;
+            last = v.end;
+          });
+          out += corr.slice(last);
+          return out;
+        }
+        return null;
+      }
+      /* SIMILAR-END */
       /* The glossary form takes 原詞/指定譯法 in either order; work out
          which side is Chinese and which is Japanese for the pool's
          zh/ja columns. Returns null when neither side is detectable —
@@ -973,6 +1059,22 @@
         return chain.then(function () { return results.join(""); });
       }
       function translateText(rawText, direction) {
+        /* Similar-sentence correction matching runs BEFORE the
+           translation service is called. An exact (digit-masked)
+           source match keeps priority — the applyCorrections path
+           below owns it — so similar matching only runs when no exact
+           correction exists for this source. On a similar hit the
+           stored corrected text, refilled with this sentence's
+           numbers/dates/codes, is the translation (no service call,
+           works offline) and the card is badged 相似修正套用. */
+        var maskedSrc = maskDigits(rawText);
+        var hasExact = localCorrections.concat(state.sharedCorrections).some(function (c) {
+          return c && c.direction === direction && c.source_masked === maskedSrc;
+        });
+        if (!hasExact) {
+          var similar = findSimilarCorrection(rawText, direction);
+          if (similar) return Promise.resolve({ translation: similar, glossaryApplied: false, similarApplied: true });
+        }
         var prepared = applyGlossary(rawText, direction);
         var prot = protectCodes(prepared.text);
         var pairs = API_PAIRS[direction];
@@ -1174,6 +1276,7 @@
         var html = '<article class="card" data-seg="' + seg.id + '">';
         html += '<div class="card-head"><span class="dir">' + esc(DIR_LABEL[seg.direction]) + "</span><span>" + esc(formatTime(seg.createdAt)) + "</span>";
         if (seg.glossaryApplied) html += '<span class="gloss-badge">已套用詞彙</span>';
+        if (seg.similarApplied) html += '<span class="similar-badge">相似修正套用</span>';
         html += '<span class="card-actions">' +
           '<button type="button" class="icon-btn" data-action="speak" aria-label="朗讀譯文">' + ICON.volume + "</button>" +
           '<button type="button" class="icon-btn" data-action="edit-original" aria-label="編輯原文並重新翻譯">' + ICON.pencil + "</button>" +
@@ -1278,7 +1381,7 @@
           var seg = {
             id: uid(), original: trimmed, translation: result.translation,
             direction: direction, createdAt: new Date().toISOString(),
-            glossaryApplied: result.glossaryApplied, error: ""
+            glossaryApplied: result.glossaryApplied, similarApplied: !!result.similarApplied, error: ""
           };
           conv.segments.push(seg);
           if (conv.segments.length === 1) conv.title = trimmed.length > 18 ? trimmed.slice(0, 18) + "…" : trimmed;

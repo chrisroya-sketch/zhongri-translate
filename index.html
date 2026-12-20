@@ -434,16 +434,23 @@
         </div>
 
         <div class="section">
+          <h2>語音引擎</h2>
+          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。</p>
+          <p class="sub">連線計費提醒：串流辨識依連線時間計費（目前使用 US$50 試用額度）。按停止鈕、切換分頁或切到其他 App、靜默 60 秒，都會自動關閉連線並停掉麥克風，不再計費。連線失敗會自動重新領取通行證重試 2 次，仍失敗會提示改用鍵盤聽寫備援（點輸入框，再按鍵盤上的麥克風圖示說話）。</p>
+          <p class="sub">其他裝置（Android／桌面 Chrome）維持瀏覽器內建辨識，不經過伺服器、不產生費用。</p>
+        </div>
+
+        <div class="section">
           <h2>使用方式</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
               <li>打字輸入不用切換方向：輸入中文就翻成日文、輸入日文就翻成中文，程式會自己判斷。輸入列旁的「中→日／日→中」切換鈕只影響麥克風說話辨識要聽哪一種語言。</li>
               <li>在下方輸入框打字，按送出就會翻譯，一句一張卡片：譯文大字在前、原文小字在後。</li>
               <li>點一下卡片的譯文可以改字、點原文可以修改後重新翻譯；垃圾桶可以刪掉單句。</li>
-              <li>iPhone 說話輸入改用鍵盤聽寫：點下方置中的聽寫鈕（或直接點輸入框）喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字會進到輸入框；確認後按送出，就會自動判斷中文／日文並直接翻譯。iOS 上不再使用網頁語音辨識，以系統聽寫的穩定度為主。</li>
+              <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web7</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web8</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -455,7 +462,7 @@
           <h2>目前限制</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>iOS（iPhone／iPad 的 Safari 等 WebKit 瀏覽器）不使用網頁語音辨識：實測它會出現啟動了卻聽不到聲音、按繼續也接不上下一句的假等待狀態，所以本頁在 iOS 上直接改用系統鍵盤聽寫（穩定度與 Siri 相同），麥克風鈕已換成聽寫鈕。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）維持原本的麥克風辨識，通常會自動接續，可以連續說很多句。</li>
+              <li>iOS（iPhone／iPad）使用伺服器串流辨識（AssemblyAI），需要網路，連線期間依時間計費（目前為試用額度）；按停止、切換分頁／切 App、或靜默 60 秒都會自動斷線並停止麥克風。辨識服務回報的語言只供參考，不會自動切換翻譯方向，方向以切換鈕為準；辨識出的中文可能為簡體，本版先照原文顯示（驗證項目）。非 iOS 的瀏覽器（例如 Android／桌面 Chrome）維持瀏覽器內建辨識，通常會自動接續，可以連續說很多句。</li>
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
               <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
@@ -476,6 +483,11 @@
             <span style="flex:1;min-width:10rem;">辨識好像卡住了，已先強制停止並重置介面，不會再停在「等待說話」。</span>
             <button type="button" id="btn-recover-restart">重新開始辨識</button>
             <button type="button" id="btn-recover-type">改用打字</button>
+          </div>
+          <div class="recovery-bar" id="stream-fallback-bar" hidden>
+            <span style="flex:1;min-width:10rem;">伺服器辨識連不上（已自動重試）。可以再試一次，或改用鍵盤聽寫輸入。</span>
+            <button type="button" id="btn-stream-retry">再試一次</button>
+            <button type="button" id="btn-stream-dictation">改用鍵盤聽寫</button>
           </div>
           <div class="ios-hint" id="ios-hint" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -552,7 +564,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web7";
+      var APP_BUILD = "2026-12-20-web8";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -1295,7 +1307,7 @@
         if (!els.deviceInfo) return;
         var ja = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("ja") === 0; }).length;
         var zh = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("zh") === 0; }).length;
-        els.deviceInfo.textContent = "此裝置偵測：語音輸入 " + (IS_IOS ? "鍵盤聽寫（iOS 不使用網頁辨識）" : (srSupported ? "支援" : "不支援")) +
+        els.deviceInfo.textContent = "此裝置偵測：語音輸入 " + (IS_IOS ? "伺服器辨識（AssemblyAI）" : (srSupported ? "支援" : "不支援")) +
           "・朗讀 " + (("speechSynthesis" in window) ? "支援" : "不支援") + "・日文聲音 " + ja + " 個・中文聲音 " + zh + " 個";
       }
       function renderSettings() {
@@ -1308,7 +1320,7 @@
         els.dirJa.setAttribute("aria-pressed", state.direction === "ja2zh" ? "true" : "false");
         els.input.placeholder = "輸入中文或日文，按送出自動翻譯…";
         if (!state.listening && !awaitingTap) {
-          els.dockStatus.textContent = IS_IOS ? "點聽寫鈕，再按鍵盤上的麥克風說話" : (srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫");
+          els.dockStatus.textContent = IS_IOS ? (iosUseDictation ? "點聽寫鈕，再按鍵盤上的麥克風說話" : "按麥克風說話（伺服器辨識）") : (srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫");
         }
       }
 
@@ -1366,6 +1378,13 @@
         state.direction = dir;
         lsSet("tzw-direction", dir);
         renderDirection();
+        if (stream.active || stream.connecting) {
+          /* The stream's single language_code is fixed at connect
+             time — reconnect so the new direction is what gets heard. */
+          stopStreaming();
+          startStreaming();
+          return;
+        }
         if (state.listening) restartRecognition();
       }
       els.dirZh.addEventListener("click", function () { setDirection("zh2ja"); });
@@ -1917,12 +1936,15 @@
       }
       function startListening(fromGesture) {
         if (IS_IOS) {
-          /* iOS never runs the web recognition flow (web6 decision):
-             the mic button is a keyboard-dictation button there. Any
-             stray call just focuses the input instead. */
-          hideDockAlert();
-          hideRecovery();
-          els.input.focus();
+          /* iOS (web8): voice input is the AssemblyAI streaming engine;
+             keyboard dictation only when the user picked that fallback. */
+          if (iosUseDictation) {
+            hideDockAlert();
+            hideRecovery();
+            els.input.focus();
+            return;
+          }
+          startStreaming();
           return;
         }
         if (!srSupported) return;
@@ -2012,21 +2034,261 @@
         renderStream();
         if (els.recoveryBar) els.recoveryBar.hidden = false;
       }
+      /* ============ iOS streaming recognition (AssemblyAI, web8) ============ */
+      /* iOS: Safari's built-in web recognition is unreliable, so on iOS
+         the browser only records — audio streams to AssemblyAI, which
+         returns live Turn events (interim preview + end_of_turn final).
+         The access token is minted per connection by the user's own
+         Supabase Edge Function (swift-action), called with the
+         publishable key as the caller credential; the real AssemblyAI
+         key never leaves Supabase. AssemblyAI bills by connection
+         time, so EVERY exit path (stop button, tab/app hidden, error,
+         60s of silence) closes the WebSocket AND stops the mic tracks.
+         Non-iOS browsers keep the web7 built-in recognition flow. */
+      var STREAM_TOKEN_URL = SUPABASE_URL + "/functions/v1/swift-action";
+      var stream = {
+        connecting: false, active: false, begun: false,
+        ws: null, media: null, ctx: null, source: null, proc: null, gain: null,
+        retries: 0, intentionalStop: true, lastActivity: 0, lastLang: ""
+      };
+      var iosUseDictation = false; /* session-only fallback choice */
+      function hideStreamFallback() { var b = $("stream-fallback-bar"); if (b) b.hidden = true; }
+      function fetchStreamToken() {
+        return fetch(STREAM_TOKEN_URL, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+        }).then(function (res) {
+          if (!res.ok) throw new Error("token http " + res.status);
+          return res.json();
+        }).then(function (data) {
+          if (!data || typeof data.token !== "string" || !data.token) throw new Error("token missing");
+          return data.token;
+        });
+      }
+      function downsampleTo16k(buffer, inRate) {
+        if (inRate === 16000) return buffer;
+        var ratio = inRate / 16000;
+        var newLen = Math.max(1, Math.floor(buffer.length / ratio));
+        var out = new Float32Array(newLen);
+        for (var i = 0; i < newLen; i++) {
+          var start = Math.floor(i * ratio);
+          var end = Math.min(buffer.length, Math.floor((i + 1) * ratio));
+          var sum = 0, cnt = 0;
+          for (var j = start; j < end; j++) { sum += buffer[j]; cnt++; }
+          out[i] = cnt ? sum / cnt : 0;
+        }
+        return out;
+      }
+      function floatToPCM16(floats) {
+        var buf = new ArrayBuffer(floats.length * 2);
+        var view = new DataView(buf);
+        for (var i = 0; i < floats.length; i++) {
+          var s = Math.max(-1, Math.min(1, floats[i]));
+          view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return buf;
+      }
+      function cleanupStreamAudio() {
+        try { if (stream.proc) { stream.proc.onaudioprocess = null; stream.proc.disconnect(); } } catch (e) {}
+        try { if (stream.source) stream.source.disconnect(); } catch (e) {}
+        try { if (stream.gain) stream.gain.disconnect(); } catch (e) {}
+        stream.proc = null; stream.source = null; stream.gain = null;
+        if (stream.media) {
+          try { stream.media.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          stream.media = null;
+        }
+        if (stream.ctx) {
+          var ctx = stream.ctx;
+          stream.ctx = null;
+          try { ctx.close(); } catch (e) {}
+        }
+      }
+      function closeStreamSocket() {
+        var ws = stream.ws;
+        stream.ws = null;
+        if (!ws) return;
+        ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null;
+        try { ws.close(); } catch (e) {}
+      }
+      /* Streaming stop = hard stop, same semantics as the built-in
+         engine's stop key: socket closed, mic tracks stopped, UI back
+         to idle synchronously — nothing waits on the server. */
+      function stopStreaming() {
+        stream.intentionalStop = true;
+        stream.connecting = false;
+        stream.active = false;
+        stream.begun = false;
+        var ws = stream.ws;
+        if (ws && ws.readyState === 1) {
+          try { ws.send(JSON.stringify({ type: "Terminate" })); } catch (e) {}
+        }
+        closeStreamSocket();
+        cleanupStreamAudio();
+        state.listening = false;
+        state.hearing = false;
+        window.clearTimeout(hearingTimer);
+        interimText = "";
+        state.interim = "";
+        updateMicUI();
+        renderStream();
+      }
+      function streamFailed() {
+        stopStreaming();
+        showDockAlert("伺服器辨識連線失敗（已自動重新領取通行證重試 2 次）。請確認網路後再試一次，或改用鍵盤聽寫。");
+        var bar = $("stream-fallback-bar");
+        if (bar) bar.hidden = false;
+      }
+      function streamRetryOrFail() {
+        if (!state.listening) return;
+        /* Tear down this attempt only; the intent to listen survives
+           into the retry. Every (re)connect mints a fresh token. */
+        stream.intentionalStop = true;
+        closeStreamSocket();
+        cleanupStreamAudio();
+        stream.connecting = false;
+        stream.active = false;
+        stream.begun = false;
+        if (stream.retries < 2) {
+          stream.retries += 1;
+          els.dockStatus.textContent = "連線中斷，重新連線中…";
+          window.setTimeout(function () {
+            if (state.listening && !stream.active && !stream.connecting) connectStream();
+          }, 600);
+        } else {
+          streamFailed();
+        }
+      }
+      function connectStream() {
+        stream.intentionalStop = false;
+        stream.connecting = true;
+        stream.begun = false;
+        stream.lastActivity = Date.now();
+        state.listening = true;
+        updateMicUI();
+        fetchStreamToken().then(function (token) {
+          if (!state.listening || stream.intentionalStop) return null;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no getUserMedia");
+          return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (media) {
+            return { token: token, media: media };
+          });
+        }).then(function (bundle) {
+          if (!bundle) return;
+          if (!state.listening || stream.intentionalStop) {
+            try { bundle.media.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            return;
+          }
+          stream.media = bundle.media;
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error("no AudioContext");
+          var ctx = new AC();
+          stream.ctx = ctx;
+          if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+          var source = ctx.createMediaStreamSource(bundle.media);
+          stream.source = source;
+          /* ScriptProcessor is used instead of AudioWorklet because it
+             needs no separate module file (this page is a single file)
+             and works in iOS Safari; audio is only sent after the
+             server's Begin event, converted to 16kHz PCM16. */
+          var proc = ctx.createScriptProcessor(4096, 1, 1);
+          stream.proc = proc;
+          var gain = ctx.createGain();
+          gain.gain.value = 0; /* never echo the mic back to the speaker */
+          stream.gain = gain;
+          proc.onaudioprocess = function (ev) {
+            var ws = stream.ws;
+            if (!ws || ws.readyState !== 1 || !stream.begun) return;
+            var input = ev.inputBuffer.getChannelData(0);
+            try { ws.send(floatToPCM16(downsampleTo16k(input, ctx.sampleRate))); } catch (e) {}
+          };
+          source.connect(proc);
+          proc.connect(gain);
+          gain.connect(ctx.destination);
+          /* Single source language from the manual direction toggle —
+             per AssemblyAI guidance a single language_code is more
+             accurate; language_detection stays on so the service still
+             reports what it heard (recorded for reference only, it
+             never switches the translation direction). */
+          var langCode = state.direction === "zh2ja" ? "zh" : "ja";
+          var url = "wss://streaming.assemblyai.com/v3/ws?token=" + encodeURIComponent(bundle.token) +
+            "&speech_model=assemblyai-stt-3-7-realtime&sample_rate=16000&encoding=pcm_s16le" +
+            "&language_detection=true&language_codes=" + encodeURIComponent(langCode);
+          var ws = new WebSocket(url);
+          ws.binaryType = "arraybuffer";
+          stream.ws = ws;
+          ws.onmessage = function (ev) {
+            if (stream.ws !== ws) return;
+            var msg = null;
+            try { msg = JSON.parse(ev.data); } catch (e) { return; }
+            if (!msg) return;
+            if (msg.error && !msg.type) { streamRetryOrFail(); return; }
+            if (msg.type === "Begin") {
+              stream.begun = true;
+              stream.active = true;
+              stream.connecting = false;
+              stream.retries = 0;
+              stream.lastActivity = Date.now();
+              updateMicUI();
+            } else if (msg.type === "Turn") {
+              stream.lastActivity = Date.now();
+              if (msg.language_code) stream.lastLang = msg.language_code; /* reference only */
+              var text = (msg.transcript || "").trim();
+              if (msg.end_of_turn) {
+                if (text) commitUtterance(text);
+                state.interim = "";
+                renderStream();
+              } else if (text) {
+                noteHearing();
+                if (text !== state.interim) { state.interim = text; renderInterim(); }
+              }
+            } else if (msg.type === "Termination" || msg.type === "Error") {
+              if (!stream.intentionalStop) streamRetryOrFail();
+            }
+          };
+          ws.onerror = function () { if (stream.ws === ws && !stream.intentionalStop) streamRetryOrFail(); };
+          ws.onclose = function () { if (stream.ws === ws && !stream.intentionalStop) streamRetryOrFail(); };
+        }).catch(function () {
+          if (!stream.intentionalStop && state.listening) streamRetryOrFail();
+        });
+      }
+      function startStreaming() {
+        hideDockAlert();
+        hideRecovery();
+        hideStreamFallback();
+        stream.retries = 0;
+        connectStream();
+      }
+
       function updateMicUI() {
         if (IS_IOS) {
-          /* iOS (web6): the web-recognition mic is replaced by a
-             keyboard-dictation button. It never starts
-             webkitSpeechRecognition — tapping it focuses the input
-             and raises the keyboard; the user dictates with the
-             keyboard's own mic key and the text flows through the
-             typed-input path (auto direction detection → translate). */
+          /* iOS (web8): the mic button is a voice button again, driving
+             the AssemblyAI streaming engine. Keyboard dictation remains
+             only as the fallback the user picks after a stream failure
+             (iosUseDictation) — then the button focuses the input. */
           els.micBtn.hidden = false;
-          els.iosHint.hidden = false;
-          els.micBtn.classList.remove("recording", "needs-tap");
-          els.micBtn.setAttribute("aria-pressed", "false");
-          els.micBtn.setAttribute("aria-label", "用鍵盤聽寫輸入");
-          els.micIcon.innerHTML = '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M6 14h.01"/><path d="M18 14h.01"/><path d="M9 14h6"/>';
-          els.dockStatus.textContent = "點聽寫鈕，再按鍵盤上的麥克風說話";
+          if (iosUseDictation) {
+            els.iosHint.hidden = false;
+            els.micBtn.classList.remove("recording", "needs-tap");
+            els.micBtn.setAttribute("aria-pressed", "false");
+            els.micBtn.setAttribute("aria-label", "用鍵盤聽寫輸入");
+            els.micIcon.innerHTML = '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M6 14h.01"/><path d="M18 14h.01"/><path d="M9 14h6"/>';
+            els.dockStatus.textContent = "點聽寫鈕，再按鍵盤上的麥克風說話";
+            els.commitBtn.hidden = true;
+            els.resumeBtn.hidden = true;
+            return;
+          }
+          els.iosHint.hidden = true;
+          els.micBtn.classList.toggle("recording", state.listening);
+          els.micBtn.classList.remove("needs-tap");
+          els.micBtn.setAttribute("aria-pressed", state.listening ? "true" : "false");
+          els.micBtn.setAttribute("aria-label", state.listening ? "停止辨識" : "開始伺服器辨識");
+          els.micIcon.innerHTML = state.listening
+            ? '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>'
+            : '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+          els.dockStatus.textContent = state.listening
+            ? (stream.begun
+              ? (state.hearing ? "正在聽" + (state.direction === "zh2ja" ? "中文" : "日文") + "…（伺服器辨識）" : "伺服器辨識中，開始說話…")
+              : "連線中…")
+            : "按麥克風說話（伺服器辨識）";
           els.commitBtn.hidden = true;
           els.resumeBtn.hidden = true;
           return;
@@ -2058,12 +2320,20 @@
       }
       els.micBtn.addEventListener("click", function () {
         if (IS_IOS) {
-          /* Dictation button: raise the keyboard and let the system's
-             own dictation fill the input; the typed path translates. */
-          hideDockAlert();
-          hideRecovery();
-          els.input.focus();
-          try { els.input.scrollIntoView({ block: "nearest" }); } catch (e) {}
+          if (iosUseDictation) {
+            /* Dictation fallback: raise the keyboard and let the
+               system's own dictation fill the input; the typed path
+               translates. */
+            hideDockAlert();
+            hideRecovery();
+            els.input.focus();
+            try { els.input.scrollIntoView({ block: "nearest" }); } catch (e) {}
+            return;
+          }
+          /* Streaming toggle: tapping while live is a hard stop —
+             socket closed, mic tracks stopped, UI idle immediately. */
+          if (stream.active || stream.connecting) { stopStreaming(); return; }
+          startStreaming();
           return;
         }
         if (awaitingTap) { startListening(true); return; }
@@ -2088,6 +2358,16 @@
         hideRecovery();
         els.input.focus();
       });
+      $("btn-stream-retry").addEventListener("click", function () {
+        hideStreamFallback();
+        startStreaming();
+      });
+      $("btn-stream-dictation").addEventListener("click", function () {
+        hideStreamFallback();
+        iosUseDictation = true;
+        updateMicUI();
+        els.input.focus();
+      });
       els.commitBtn.addEventListener("click", function () { settleInterim(); });
       /* Watchdog + silence-settle, checked twice a second:
          - interim unchanged for a while = sentence done: commit it and
@@ -2102,6 +2382,13 @@
            restart it — this does not count toward the breaker, since a
            long-lived session proves the engine itself works. */
       window.setInterval(function () {
+        /* Streaming billing guard: 60s without a single Turn event
+           (silence) ends the session and stops the meter. */
+        if (stream.active && stream.lastActivity && Date.now() - stream.lastActivity > 60000) {
+          stopStreaming();
+          showDockAlert("已 60 秒沒有聽到聲音，自動結束辨識連線（連線期間計費）。要繼續請再按麥克風。");
+          return;
+        }
         if (!desiredListening) return;
         var now = Date.now();
         var text = interimText.trim();
@@ -2161,6 +2448,10 @@
          resume on show, instead of returning to a dead mic. */
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
+          /* Streaming bills while connected: backgrounding the page
+             (tab switch / app switch / lock) always ends the session
+             and stops the mic — it never auto-resumes afterwards. */
+          if (stream.active || stream.connecting) stopStreaming();
           if (desiredListening) { stopListening(); resumeOnVisible = true; }
         } else if (resumeOnVisible) {
           resumeOnVisible = false;

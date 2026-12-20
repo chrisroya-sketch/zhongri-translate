@@ -204,6 +204,16 @@
         flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--accent);
         border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.8125rem; font-weight: 700; min-height: 2.25rem;
       }
+      .recovery-bar {
+        display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+        background: var(--surface-alt); border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.5rem 0.6rem; margin-bottom: 0.5rem; font-size: 0.8125rem; line-height: 1.45;
+      }
+      .recovery-bar button {
+        flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+        border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.8125rem; font-weight: 700; min-height: 2.25rem;
+      }
       .input-row { display: flex; gap: 0.5rem; align-items: stretch; }
       .input-row textarea {
         flex: 1; resize: none; border: 1px solid var(--border); border-radius: var(--radius);
@@ -411,10 +421,10 @@
               <li>打字輸入不用切換方向：輸入中文就翻成日文、輸入日文就翻成中文，程式會自己判斷。輸入列旁的「中→日／日→中」切換鈕只影響麥克風說話辨識要聽哪一種語言。</li>
               <li>在下方輸入框打字，按送出就會翻譯，一句一張卡片：譯文大字在前、原文小字在後。</li>
               <li>點一下卡片的譯文可以改字、點原文可以修改後重新翻譯；垃圾桶可以刪掉單句。</li>
-              <li>iPhone 說話輸入：按下方麥克風鈕說一句，翻完後畫面會出現「點一下繼續說」，點一下再說下一句 — iOS 不允許程式自動接著重開聆聽，所以在 iPhone 上固定是一句點一次，這是正常流程、不是卡住。也可以改用鍵盤上的麥克風圖示聽寫，再按送出翻譯。</li>
+              <li>iPhone 說話輸入改用鍵盤聽寫：點下方置中的聽寫鈕（或直接點輸入框）喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字會進到輸入框；確認後按送出，就會自動判斷中文／日文並直接翻譯。iOS 上不再使用網頁語音辨識，以系統聽寫的穩定度為主。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
-              <li>聆聽中如果卡住（一直顯示等待說話、講話沒反應），直接點一下麥克風鈕：它會把辨識器整個重置並重新開始聽，不用關掉重開。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web5</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web6</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
             </ul>
@@ -425,7 +435,7 @@
           <h2>目前限制</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>iOS Safari 不允許程式在每句結束後自動重新開始聆聽（自動重開會被系統默默吞掉或變成聽不到聲音的假聆聽），所以 iPhone 上固定是一句點一次：每句說完，麥克風鈕會變大並顯示「點一下繼續說」，點一下就能繼續下一句。這是 iOS 的平台限制、不是故障；程式不會再假裝自動接續而卡在等待說話。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）通常會自動接續，可以連續說很多句。</li>
+              <li>iOS（iPhone／iPad 的 Safari 等 WebKit 瀏覽器）不使用網頁語音辨識：實測它會出現啟動了卻聽不到聲音、按繼續也接不上下一句的假等待狀態，所以本頁在 iOS 上直接改用系統鍵盤聽寫（穩定度與 Siri 相同），麥克風鈕已換成聽寫鈕。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）維持原本的麥克風辨識，通常會自動接續，可以連續說很多句。</li>
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
               <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
@@ -441,6 +451,11 @@
       <div class="dock-wrap" id="dock-wrap">
         <div class="dock">
           <p class="dock-alert" id="dock-alert" role="alert" hidden></p>
+          <div class="recovery-bar" id="recovery-bar" hidden>
+            <span style="flex:1;min-width:10rem;">辨識好像卡住了，已先強制停止並重置介面，不會再停在「等待說話」。</span>
+            <button type="button" id="btn-recover-restart">重新開始辨識</button>
+            <button type="button" id="btn-recover-type">改用打字</button>
+          </div>
           <div class="ios-hint" id="ios-hint" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
             <span style="flex:1;">iPhone 請用鍵盤上的麥克風聽寫：點一下輸入框，再點鍵盤的麥克風圖示說話，文字會直接進輸入框。</span>
@@ -516,7 +531,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web5";
+      var APP_BUILD = "2026-12-20-web6";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -913,6 +928,7 @@
         micBtn: $("btn-mic"), micIcon: $("mic-icon"), iosHint: $("ios-hint"),
         dirZh: $("dir-zh2ja"), dirJa: $("dir-ja2zh"), dockStatus: $("dock-status"),
         commitBtn: $("btn-commit"), resumeBtn: $("btn-resume"), dockAlert: $("dock-alert"), dockWrap: $("dock-wrap"),
+        recoveryBar: $("recovery-bar"),
         autoplay1: $("switch-autoplay"), autoplay2: $("switch-autoplay-2"),
         voiceSelect: $("voice-select"), voiceList: $("voice-list"),
         historyList: $("history-list"), historyError: $("history-error"),
@@ -996,7 +1012,7 @@
         state.pending.forEach(function (p) { html += pendingCardHTML(p); });
         if (awaitingTap) {
           html += '<article class="live-card"><p class="live-head"><span class="live-dot"></span>上一句完成了</p>' +
-            '<p class="live-text">點一下下方變大的麥克風鈕（或「點一下繼續說」），就能接著說下一句。在 iPhone 上每一句點一次是正常流程，不是卡住。</p></article>';
+            '<p class="live-text">點一下下方變大的麥克風鈕（或「點一下繼續說」），就能接著說下一句。</p></article>';
         }
         if (state.listening && state.interim) {
           html += '<article class="live-card" aria-live="polite"><p class="live-head"><span class="live-dot' + (state.hearing ? " on" : "") + '"></span>辨識中 — ' + (state.direction === "zh2ja" ? "中文" : "日文") + "</p>" +
@@ -1117,7 +1133,7 @@
         if (!els.deviceInfo) return;
         var ja = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("ja") === 0; }).length;
         var zh = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("zh") === 0; }).length;
-        els.deviceInfo.textContent = "此裝置偵測：語音辨識 " + (srSupported ? "支援" : "不支援") +
+        els.deviceInfo.textContent = "此裝置偵測：語音輸入 " + (IS_IOS ? "鍵盤聽寫（iOS 不使用網頁辨識）" : (srSupported ? "支援" : "不支援")) +
           "・朗讀 " + (("speechSynthesis" in window) ? "支援" : "不支援") + "・日文聲音 " + ja + " 個・中文聲音 " + zh + " 個";
       }
       function renderSettings() {
@@ -1129,7 +1145,7 @@
         els.dirJa.setAttribute("aria-pressed", state.direction === "ja2zh" ? "true" : "false");
         els.input.placeholder = "輸入中文或日文，按送出自動翻譯…";
         if (!state.listening && !awaitingTap) {
-          els.dockStatus.textContent = srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫";
+          els.dockStatus.textContent = IS_IOS ? "點聽寫鈕，再按鍵盤上的麥克風說話" : (srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫");
         }
       }
 
@@ -1473,6 +1489,7 @@
         sessionState = "idle";
         r.onresult = null; r.onerror = null; r.onend = null;
         r.onstart = null; r.onaudiostart = null; r.onspeechstart = null; r.onspeechend = null;
+        try { r.stop(); } catch (e) {}
         try { r.abort(); } catch (e) {}
       }
       function tripBreaker(code) {
@@ -1487,6 +1504,7 @@
         updateMicUI();
         renderStream();
         showDockAlert("語音辨識一直啟動失敗" + (code ? "（辨識器錯誤：" + code + "）" : "") + "，已先停止麥克風。點麥克風可以再試一次；若還是失敗，請改用打字，或用鍵盤上的麥克風聽寫。");
+        if (els.recoveryBar) els.recoveryBar.hidden = false;
         els.input.focus();
       }
       function registerDeadSession(code) {
@@ -1707,8 +1725,18 @@
         updateMicUI();
       }
       function startListening(fromGesture) {
+        if (IS_IOS) {
+          /* iOS never runs the web recognition flow (web6 decision):
+             the mic button is a keyboard-dictation button there. Any
+             stray call just focuses the input instead. */
+          hideDockAlert();
+          hideRecovery();
+          els.input.focus();
+          return;
+        }
         if (!srSupported) return;
         hideDockAlert();
+        hideRecovery();
         killSession();
         interimText = "";
         lastChangeAt = 0;
@@ -1752,22 +1780,66 @@
         state.listening = false;
         startListening(true);
       }
-      function stopListening() {
+      /* Hard reset of every mic-related flag/timer/instance. The JS
+         state is reset synchronously and the recognizer reference is
+         dropped, so the UI leaves "waiting" immediately even if the
+         browser never answers stop()/abort() with an onend — that
+         unanswered-stop case is exactly the reported hang. */
+      function hardResetMic(commitInterim) {
+        window.clearTimeout(hearingTimer);
+        window.clearTimeout(relaunchTimer);
         desiredListening = false;
         awaitingTap = false;
         resumeOnVisible = false;
         state.listening = false;
         state.hearing = false;
-        window.clearTimeout(hearingTimer);
-        window.clearTimeout(relaunchTimer);
-        if (interimText.trim()) commitUtterance(interimText);
+        if (commitInterim && interimText.trim()) commitUtterance(interimText);
         interimText = "";
         state.interim = "";
+        lastChangeAt = 0;
         killSession();
+        sessionState = "idle";
+        sessionConfirmed = false;
+        sessionLastConfirmAt = 0;
+        sessionGotResult = false;
+        stoppingAt = 0;
+      }
+      function hideRecovery() { if (els.recoveryBar) els.recoveryBar.hidden = true; }
+      function stopListening() {
+        hardResetMic(true);
+        hideRecovery();
         updateMicUI();
         renderStream();
       }
+      /* The watchdog judged the session stuck: force the interface
+         back to a clean stopped state and show explicit recovery
+         options (restart recognition, or switch to typing) instead
+         of leaving a dead "等待說話" on screen. */
+      function showRecovery() {
+        hardResetMic(false);
+        updateMicUI();
+        renderStream();
+        if (els.recoveryBar) els.recoveryBar.hidden = false;
+      }
       function updateMicUI() {
+        if (IS_IOS) {
+          /* iOS (web6): the web-recognition mic is replaced by a
+             keyboard-dictation button. It never starts
+             webkitSpeechRecognition — tapping it focuses the input
+             and raises the keyboard; the user dictates with the
+             keyboard's own mic key and the text flows through the
+             typed-input path (auto direction detection → translate). */
+          els.micBtn.hidden = false;
+          els.iosHint.hidden = false;
+          els.micBtn.classList.remove("recording", "needs-tap");
+          els.micBtn.setAttribute("aria-pressed", "false");
+          els.micBtn.setAttribute("aria-label", "用鍵盤聽寫輸入");
+          els.micIcon.innerHTML = '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M6 14h.01"/><path d="M18 14h.01"/><path d="M9 14h6"/>';
+          els.dockStatus.textContent = "點聽寫鈕，再按鍵盤上的麥克風說話";
+          els.commitBtn.hidden = true;
+          els.resumeBtn.hidden = true;
+          return;
+        }
         if (!srSupported) {
           els.micBtn.hidden = true;
           els.iosHint.hidden = false;
@@ -1781,7 +1853,7 @@
         els.micBtn.classList.toggle("recording", state.listening);
         els.micBtn.classList.toggle("needs-tap", awaitingTap);
         els.micBtn.setAttribute("aria-pressed", state.listening ? "true" : "false");
-        els.micBtn.setAttribute("aria-label", awaitingTap ? "點一下繼續辨識" : (state.listening ? "重置並重新開始辨識" : "開始辨識"));
+        els.micBtn.setAttribute("aria-label", awaitingTap ? "點一下繼續辨識" : (state.listening ? "停止辨識" : "開始辨識"));
         els.micIcon.innerHTML = state.listening
           ? '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>'
           : '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
@@ -1794,11 +1866,37 @@
         els.resumeBtn.hidden = !awaitingTap;
       }
       els.micBtn.addEventListener("click", function () {
+        if (IS_IOS) {
+          /* Dictation button: raise the keyboard and let the system's
+             own dictation fill the input; the typed path translates. */
+          hideDockAlert();
+          hideRecovery();
+          els.input.focus();
+          try { els.input.scrollIntoView({ block: "nearest" }); } catch (e) {}
+          return;
+        }
         if (awaitingTap) { startListening(true); return; }
-        if (state.listening) { resetAndRestartListening(); return; }
+        if (state.listening) {
+          /* The stop key must actually stop: full hard reset of the
+             interface right now, not a restart in disguise. Tapping
+             again afterwards starts a fresh session. */
+          stopListening();
+          return;
+        }
         startListening(true);
       });
-      els.resumeBtn.addEventListener("click", function () { startListening(true); });
+      els.resumeBtn.addEventListener("click", function () {
+        if (IS_IOS) { els.input.focus(); return; }
+        startListening(true);
+      });
+      $("btn-recover-restart").addEventListener("click", function () {
+        hideRecovery();
+        startListening(true);
+      });
+      $("btn-recover-type").addEventListener("click", function () {
+        hideRecovery();
+        els.input.focus();
+      });
       els.commitBtn.addEventListener("click", function () { settleInterim(); });
       /* Watchdog + silence-settle, checked twice a second:
          - interim unchanged for a while = sentence done: commit it and
@@ -1828,21 +1926,19 @@
              onend that will never come). Force-tear it down, then
              hand over per platform: iOS / auto sessions go to the tap
              prompt, gesture sessions elsewhere relaunch. */
-          var wasStoppingGesture = sessionFromGesture;
-          killSession();
-          if (IS_IOS_SR || !wasStoppingGesture) { enterAwaitingTap(); return; }
-          if (desiredListening) scheduleRelaunch(300);
+          /* Force the interface out of the stuck state and offer
+             recovery options instead of waiting on an onend that
+             will never come. */
+          showRecovery();
           return;
         }
         if ((sessionState === "starting" || sessionState === "active") && !sessionLastConfirmAt && now - sessionStartedAt > 2500) {
           /* No onstart/onresult/onerror/onaudiostart at all within
              2.5s of launch while we still want to listen: this session
              never actually started (WebKit silently swallowed it).
-             Don't sit on a fake "waiting" — flip to the explicit
-             tap-to-continue state; the next tap is a real gesture and
-             does a full reset + fresh start. */
-          killSession();
-          enterAwaitingTap();
+             Don't sit on a fake "waiting" — force-reset the interface
+             and show the recovery options. */
+          showRecovery();
           return;
         } else if (sessionState === "starting" && now - sessionStartedAt > (sessionFromGesture ? 4000 : 2000)) {
           /* No onstart and no event at all within the window: the start
@@ -1865,7 +1961,7 @@
              a gesture-started non-iOS session gets a silent relaunch. */
           var wasAutoSilent = !sessionFromGesture;
           killSession();
-          if (wasAutoSilent || IS_IOS_SR) { enterAwaitingTap(); return; }
+          if (wasAutoSilent || IS_IOS_SR) { showRecovery(); return; }
           if (desiredListening) scheduleRelaunch(300);
         }
       }, 500);
@@ -1877,6 +1973,11 @@
           if (desiredListening) { stopListening(); resumeOnVisible = true; }
         } else if (resumeOnVisible) {
           resumeOnVisible = false;
+          if (IS_IOS) {
+            /* iOS runs no web recognition — nothing to resume; the
+               dictation button/input are already in their idle state. */
+            return;
+          }
           if (IS_IOS_SR) {
             /* Returning from lock screen / app switch is not a user
                gesture, and iOS would swallow a programmatic start —

@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0c3b39" />
+    <!-- iOS: add to home screen / full-screen web app -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="中日翻譯" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <link rel="icon" href="data:," />
+    <title>中日翻譯・網頁版</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f4f2;
+        --surface: #ffffff;
+        --surface-alt: #e8edea;
+        --text: #1e2a29;
+        --dim: #68766f;
+        --border: #d5dcd8;
+        --accent: #0c3b39;
+        --on-accent: #f2f4f2;
+        --record: #e4572e;
+        --on-record: #ffffff;
+        --gold: #a87f2a;
+        --radius: 12px;
+        --font: "Noto Sans TC", system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", "PingFang TC", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101614;
+          --surface: #1a2220;
+          --surface-alt: #232d2a;
+          --text: #eef2ef;
+          --dim: #9aa8a1;
+          --border: #2e3a36;
+          --accent: #7fc8bc;
+          --on-accent: #0c2422;
+          --record: #ff7a52;
+          --on-record: #2a0f06;
+          --gold: #d9ae5f;
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      button { font-family: inherit; cursor: pointer; }
+      textarea, input, select { font-family: inherit; }
+      main {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 0 1rem 21rem;
+      }
+      main.other-tab { padding-bottom: 8.5rem; }
+      h1, h2, h3, p { margin: 0; }
+
+      /* ---------- top toolbar (interpreter) ---------- */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin: 0 -1rem;
+        padding: 0.75rem 1rem 0.5rem;
+        background: var(--bg);
+      }
+      .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .pill-btn {
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); border-radius: 999px;
+        padding: 0.35rem 0.8rem; font-size: 0.875rem; font-weight: 700;
+        min-height: 2.25rem;
+      }
+      .pill-btn:disabled { opacity: 0.4; }
+      .switch-wrap { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+      .switch-wrap .lbl { color: var(--dim); }
+      .switch {
+        position: relative; width: 3rem; height: 1.75rem; border: none;
+        border-radius: 999px; background: var(--border); padding: 0; min-height: 1.75rem;
+        transition: background 0.15s;
+      }
+      .switch[aria-checked="true"] { background: var(--accent); }
+      .switch .knob {
+        position: absolute; top: 0.125rem; left: 0.125rem;
+        width: 1.5rem; height: 1.5rem; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        transition: left 0.15s;
+      }
+      .switch[aria-checked="true"] .knob { left: 1.375rem; }
+      .voice-select {
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 0.3rem 0.5rem; font-size: 0.875rem; min-height: 2.25rem;
+      }
+      .conv-title { margin-top: 0.5rem; font-size: 1rem; font-weight: 700; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      /* ---------- cards ---------- */
+      .stream { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      .empty-note {
+        border: 1px dashed var(--border); border-radius: var(--radius);
+        padding: 1rem; text-align: center; font-size: 0.875rem; color: var(--dim);
+      }
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 0.75rem;
+      }
+      .card-head { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--dim); }
+      .card-head .dir { font-weight: 700; }
+      .card-actions { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; }
+      .icon-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 2.25rem; height: 2.25rem; min-height: 2.25rem; border-radius: 50%;
+        border: none; background: transparent; color: var(--accent); padding: 0;
+      }
+      .icon-btn.danger { color: var(--record); }
+      .icon-btn svg { width: 1.05rem; height: 1.05rem; }
+      .translation-text {
+        display: block; width: 100%; text-align: left; border: none; background: none;
+        padding: 0; margin-top: 0.35rem; color: var(--text);
+        font-size: 1.25rem; font-weight: 700; line-height: 1.6; min-height: 0;
+        overflow-wrap: anywhere;
+      }
+      .original-text {
+        display: block; width: 100%; text-align: left; border: none; background: none;
+        padding: 0; margin-top: 0.25rem; color: var(--dim);
+        font-size: 0.875rem; line-height: 1.6; min-height: 0;
+        overflow-wrap: anywhere;
+      }
+      .tap-hint { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
+      .gloss-badge {
+        display: inline-block; border-radius: 999px; background: var(--surface-alt);
+        padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; color: var(--dim);
+      }
+      .edit-box { margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+      .edit-box label { font-size: 0.875rem; font-weight: 700; display: block; }
+      .edit-box textarea {
+        margin-top: 0.25rem; width: 100%; resize: none;
+        border: 1px solid var(--border); border-radius: var(--radius);
+        background: var(--bg); color: var(--text); padding: 0.5rem; font-size: 1rem;
+      }
+      .btn-row { margin-top: 0.4rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .btn-primary {
+        display: inline-flex; align-items: center; gap: 0.3rem;
+        background: var(--accent); color: var(--on-accent); border: none;
+        border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 700;
+        min-height: 2.25rem;
+      }
+      .btn-primary:disabled { opacity: 0.4; }
+      .btn-ghost {
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.875rem; min-height: 2.25rem;
+      }
+      .btn-danger {
+        background: var(--record); color: var(--on-record); border: none;
+        border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .confirm-row { margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; flex-wrap: wrap; }
+      .alert { color: var(--record); font-size: 0.875rem; margin-top: 0.5rem; }
+      .status-line { font-size: 0.875rem; color: var(--dim); margin-top: 0.25rem; }
+      .spinner {
+        display: inline-block; width: 0.9rem; height: 0.9rem; vertical-align: -0.15rem;
+        border: 2px solid var(--border); border-top-color: var(--accent);
+        border-radius: 50%; animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .live-card { border: 1px dashed var(--record); background: var(--surface); border-radius: var(--radius); padding: 0.75rem; }
+      .live-head { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 700; color: var(--record); }
+      .live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--border); }
+      .live-dot.on { background: var(--record); }
+      .live-text { margin-top: 0.25rem; font-size: 1.125rem; line-height: 1.6; overflow-wrap: anywhere; }
+      .maker { margin-top: 2rem; text-align: center; font-size: 11px; color: var(--dim); }
+
+      /* ---------- bottom dock + nav ---------- */
+      .bottom-stack {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .dock-wrap { max-width: 48rem; margin: 0 auto; padding: 0 1rem; }
+      .dock {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 0.5rem;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.14);
+      }
+      .dock-alert { display: flex; gap: 0.4rem; align-items: flex-start; font-size: 0.875rem; color: var(--record); margin-bottom: 0.5rem; }
+      .ios-hint {
+        display: flex; gap: 0.5rem; align-items: center;
+        background: var(--surface-alt); border-radius: var(--radius);
+        padding: 0.5rem 0.6rem; margin-bottom: 0.5rem; font-size: 0.8125rem; line-height: 1.45;
+      }
+      .ios-hint svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--accent); }
+      .ios-hint button {
+        flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+        border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.8125rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .input-row { display: flex; gap: 0.5rem; align-items: stretch; }
+      .input-row textarea {
+        flex: 1; resize: none; border: 1px solid var(--border); border-radius: var(--radius);
+        background: var(--bg); color: var(--text); padding: 0.55rem; font-size: 1rem; line-height: 1.45;
+        min-height: 3rem;
+      }
+      .send-btn {
+        width: 3rem; flex: none; border: none; border-radius: var(--radius);
+        background: var(--accent); color: var(--on-accent);
+        display: flex; align-items: center; justify-content: center; min-height: 3rem;
+      }
+      .send-btn svg { width: 1.2rem; height: 1.2rem; }
+      .send-btn:disabled { opacity: 0.4; }
+      .control-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+      .mic-btn {
+        width: 2.75rem; height: 2.75rem; min-height: 2.75rem; flex: none;
+        border-radius: 50%; border: none; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--accent); color: var(--on-accent);
+      }
+      .mic-btn svg { width: 1.3rem; height: 1.3rem; }
+      .mic-btn.recording { background: var(--record); color: var(--on-record); animation: pulse-ring 1.6s ease-out infinite; }
+      @keyframes pulse-ring {
+        0% { box-shadow: 0 0 0 0 rgba(228,87,46,0.45); }
+        70% { box-shadow: 0 0 0 16px rgba(228,87,46,0); }
+        100% { box-shadow: 0 0 0 0 rgba(228,87,46,0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .mic-btn.recording { animation: none; } .spinner { animation-duration: 1.6s; } }
+      .dir-group {
+        display: flex; align-items: center; gap: 0.25rem; flex: none;
+        border: 1px solid var(--border); background: var(--bg);
+        border-radius: 999px; padding: 0.25rem;
+      }
+      .dir-group button {
+        border: none; background: transparent; color: var(--dim);
+        border-radius: 999px; padding: 0.35rem 0.7rem; font-size: 0.8125rem; font-weight: 700;
+        min-height: 2.25rem;
+      }
+      .dir-group button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+      .dock-status { flex: 1; min-width: 0; font-size: 0.75rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .commit-btn {
+        flex: none; border: none; border-radius: 999px;
+        background: var(--record); color: var(--on-record);
+        padding: 0.4rem 0.8rem; font-size: 0.75rem; font-weight: 700; min-height: 2.25rem;
+      }
+      nav.main-nav {
+        margin-top: 0.5rem;
+        border-top: 1px solid var(--border); background: var(--surface);
+      }
+      .nav-grid { max-width: 48rem; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .nav-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
+        border: none; background: transparent; color: var(--dim);
+        padding: 0.5rem 0 0.6rem; font-size: 0.75rem; min-height: 3.25rem;
+      }
+      .nav-btn svg { width: 1.25rem; height: 1.25rem; }
+      .nav-btn.active { color: var(--accent); font-weight: 700; }
+
+      /* ---------- other tabs ---------- */
+      .tab-page { padding-top: 1rem; }
+      .tab-page h2 { font-size: 1.125rem; font-weight: 700; }
+      .tab-page .sub { margin-top: 0.15rem; font-size: 0.875rem; color: var(--dim); }
+      .list { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .hist-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem; }
+      .hist-row { display: flex; align-items: flex-start; gap: 0.5rem; }
+      .hist-open { flex: 1; min-width: 0; text-align: left; border: none; background: none; padding: 0; color: var(--text); min-height: 0; }
+      .hist-title { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hist-meta { font-size: 0.75rem; color: var(--dim); }
+      .current-badge { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 700; color: var(--gold); }
+      .section { margin-top: 1.75rem; }
+      .section:first-child { margin-top: 0; }
+      .tone-row { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .tone-btn {
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.875rem; font-weight: 700; min-height: 2.5rem;
+      }
+      .tone-btn[aria-checked="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      .tone-hint { margin-top: 0.3rem; font-size: 0.75rem; color: var(--dim); }
+      .form-grid { margin-top: 0.5rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+      @media (min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr auto; } .form-grid .wide { grid-column: 1 / -1; } }
+      .form-grid input {
+        border: 1px solid var(--border); border-radius: var(--radius);
+        background: var(--surface); color: var(--text); padding: 0.55rem; font-size: 1rem; width: 100%;
+      }
+      .term-row {
+        display: flex; align-items: center; gap: 0.5rem;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 0.6rem 0.75rem;
+      }
+      .term-main { flex: 1; min-width: 0; font-size: 1rem; overflow-wrap: anywhere; }
+      .term-main .arrow { color: var(--dim); }
+      .term-main .tgt { font-weight: 700; }
+      .term-note { display: block; font-size: 0.75rem; color: var(--dim); }
+      .voice-row {
+        display: flex; align-items: center; gap: 0.5rem;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 0.6rem 0.75rem;
+      }
+      .voice-row.selected { border-color: var(--accent); }
+      .voice-name { flex: 1; text-align: left; border: none; background: none; padding: 0; font-size: 1rem; font-weight: 700; color: var(--text); min-height: 2.25rem; }
+      .in-use { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 700; color: var(--gold); }
+      .try-btn {
+        display: inline-flex; align-items: center; gap: 0.3rem; flex: none;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 0.35rem 0.8rem; font-size: 0.875rem; font-weight: 700; min-height: 2.25rem;
+      }
+      .try-btn svg { width: 0.85rem; height: 0.85rem; }
+      .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem; font-size: 0.875rem; line-height: 1.7; }
+      .info-card ul { margin: 0; padding-left: 1.25rem; }
+      .setting-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 1rem; }
+      .setting-row .flex1 { flex: 1; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <!-- ================= Interpreter ================= -->
+      <section id="page-interpreter">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <button type="button" class="pill-btn" id="btn-new-conv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              新對話
+            </button>
+            <span class="switch-wrap">
+              <span class="lbl" id="autoplay-lbl">自動朗讀</span>
+              <button type="button" class="switch" id="switch-autoplay" role="switch" aria-checked="false" aria-label="自動朗讀" aria-labelledby="autoplay-lbl"><span class="knob"></span></button>
+            </span>
+            <select class="voice-select" id="voice-select" aria-label="朗讀聲音"></select>
+          </div>
+          <h1 class="conv-title" id="conv-title">新對話 — 輸入文字就會自動建立</h1>
+        </div>
+        <div class="stream" id="stream"></div>
+        <p class="maker">製作者：羅亞</p>
+      </section>
+
+      <!-- ================= History ================= -->
+      <section id="page-history" class="tab-page" hidden>
+        <h2>對話紀錄</h2>
+        <p class="sub">紀錄只存在你這台裝置的瀏覽器裡，點開可繼續對話。</p>
+        <p class="alert" id="history-error" role="alert" hidden></p>
+        <div class="list" id="history-list"></div>
+        <p class="maker">製作者：羅亞</p>
+      </section>
+
+      <!-- ================= Glossary ================= -->
+      <section id="page-glossary" class="tab-page" hidden>
+        <div class="section">
+          <h2>翻譯語氣</h2>
+          <p class="sub">翻成日文時套用。網頁版的翻譯服務不接受語氣指令，這裡以句尾形式做近似調整，效果有限、正式場合請再確認。</p>
+          <div class="tone-row" role="radiogroup" aria-label="翻譯語氣" id="tone-row"></div>
+          <p class="tone-hint" id="tone-hint"></p>
+        </div>
+        <div class="section">
+          <h2>記憶詞彙</h2>
+          <p class="sub">人名、店名、專有詞：指定一次，之後原文出現這個詞，譯文會優先用你指定的譯法。</p>
+          <form class="form-grid" id="glossary-form">
+            <input id="gloss-src" aria-label="原詞" placeholder="原詞，如：熊嗨星" autocomplete="off" />
+            <input id="gloss-tgt" aria-label="指定譯法" placeholder="指定譯法，如：スターベアリー" autocomplete="off" />
+            <button type="submit" class="btn-primary" id="gloss-add">新增</button>
+            <input id="gloss-note" class="wide" aria-label="備註（可空）" placeholder="備註（可空），如：店名，不翻譯" autocomplete="off" />
+          </form>
+          <p class="alert" id="gloss-error" role="alert" hidden></p>
+          <div class="list" id="glossary-list"></div>
+        </div>
+        <p class="maker">製作者：羅亞</p>
+      </section>
+
+      <!-- ================= Settings ================= -->
+      <section id="page-settings" class="tab-page" hidden>
+        <div class="section">
+          <h2>朗讀設定</h2>
+          <div class="setting-row">
+            <span class="flex1">翻譯完成自動朗讀</span>
+            <button type="button" class="switch" id="switch-autoplay-2" role="switch" aria-checked="false" aria-label="翻譯完成自動朗讀"><span class="knob"></span></button>
+          </div>
+          <p class="sub">預設關閉。關閉時，每句旁邊的喇叭按鈕隨時可以手動朗讀。</p>
+          <h3 style="margin-top:1rem;font-size:1rem;">聲音（男聲・女聲各三種語氣）</h3>
+          <p class="sub">使用裝置內建語音，依聲音名稱與音高／語速組合成語氣；裝置提供的聲音越多，男女聲越準。</p>
+          <div class="list" id="voice-list"></div>
+          <p class="tone-hint" id="device-info"></p>
+        </div>
+
+        <div class="section">
+          <h2>使用方式</h2>
+          <div class="info-card" style="margin-top:0.5rem;">
+            <ul>
+              <li>方向自己選：輸入列旁邊就是「中→日／日→中」切換鈕，對話中隨時點、立刻生效。</li>
+              <li>在下方輸入框打字，按送出就會翻譯，一句一張卡片：譯文大字在前、原文小字在後。</li>
+              <li>點一下卡片的譯文可以改字、點原文可以修改後重新翻譯；垃圾桶可以刪掉單句。</li>
+              <li>iPhone 說話輸入：點輸入框，再點鍵盤上的麥克風圖示，用 iOS 聽寫把話變成文字，再按送出翻譯。</li>
+              <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
+              <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。</li>
+              <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>目前限制</h2>
+          <div class="info-card" style="margin-top:0.5rem;">
+            <ul>
+              <li>iOS Safari 不支援網頁語音辨識，所以 iPhone 上以打字與鍵盤聽寫為主；支援辨識的瀏覽器（例如 Android／桌面 Chrome）會多一顆麥克風按鈕，可以點一下開始、再點一下停止。</li>
+              <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
+              <li>沒有自動偵測語種：輸入前請先用輸入列旁的切換鈕選好方向。</li>
+              <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
+            </ul>
+          </div>
+        </div>
+        <p class="maker">製作者：羅亞</p>
+      </section>
+    </main>
+
+    <!-- ================= Bottom dock + nav ================= -->
+    <div class="bottom-stack">
+      <div class="dock-wrap" id="dock-wrap">
+        <div class="dock">
+          <p class="dock-alert" id="dock-alert" role="alert" hidden></p>
+          <div class="ios-hint" id="ios-hint" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span style="flex:1;">iPhone 請用鍵盤上的麥克風聽寫：點一下輸入框，再點鍵盤的麥克風圖示說話，文字會直接進輸入框。</span>
+            <button type="button" id="ios-hint-go">去輸入</button>
+          </div>
+          <form class="input-row" id="input-form">
+            <label class="sr-only" for="input-text">要翻譯的文字</label>
+            <textarea id="input-text" rows="2" placeholder="輸入中文，按送出翻譯…"></textarea>
+            <button type="submit" class="send-btn" id="btn-send" aria-label="送出翻譯">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </form>
+          <div class="control-row">
+            <button type="button" class="mic-btn" id="btn-mic" aria-label="開始辨識" aria-pressed="false" hidden>
+              <svg id="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <div class="dir-group" role="group" aria-label="翻譯方向">
+              <button type="button" id="dir-zh2ja" aria-pressed="true" aria-label="中文翻日文">中→日</button>
+              <button type="button" id="dir-ja2zh" aria-pressed="false" aria-label="日文翻中文">日→中</button>
+            </div>
+            <p class="dock-status" id="dock-status" role="status">打字輸入，或用鍵盤聽寫</p>
+            <button type="button" class="commit-btn" id="btn-commit" hidden>翻這句</button>
+          </div>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="主要功能">
+        <div class="nav-grid">
+          <button type="button" class="nav-btn active" data-tab="interpreter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            通譯
+          </button>
+          <button type="button" class="nav-btn" data-tab="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            紀錄
+          </button>
+          <button type="button" class="nav-btn" data-tab="glossary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            詞彙
+          </button>
+          <button type="button" class="nav-btn" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+            設定・說明
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      "use strict";
+      /* ============ storage (this visitor's browser only) ============ */
+      function lsGet(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (raw == null) return fallback;
+          var v = JSON.parse(raw);
+          return v == null ? fallback : v;
+        } catch (e) { return fallback; }
+      }
+      function lsSet(key, value) {
+        try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ }
+      }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      /* ============ constants ============ */
+      var DIR_LABEL = { zh2ja: "中文 → 日文", ja2zh: "日文 → 中文" };
+      var SRC_LANG = { zh2ja: "zh-TW", ja2zh: "ja-JP" };
+      var TGT_LANG = { zh2ja: "ja-JP", ja2zh: "zh-TW" };
+      /* MyMemory language codes; zh-TW first, zh-CN as fallback if the
+         service rejects the pair. */
+      var API_PAIRS = {
+        zh2ja: [["zh-TW", "ja"], ["zh-CN", "ja"]],
+        ja2zh: [["ja", "zh-TW"], ["ja", "zh-CN"]]
+      };
+      var TONES = [
+        { id: "polite", label: "禮貌丁寧", hint: "預設。使用翻譯服務給出的丁寧語譯文，不再加工。" },
+        { id: "formal", label: "正式敬語", hint: "近似調整：句尾「です」改為「でございます」、「お願いします」改為「お願い申し上げます」。更完整的敬語請人工確認。" },
+        { id: "casual", label: "輕鬆口語", hint: "近似調整：句尾「です／でした」改為「だ／だった」、「ではありません」改為「じゃない」。動詞活用無法自動轉換，效果有限。" }
+      ];
+      var VOICE_PRESETS = [
+        { id: "f-gentle", label: "女聲・溫和", gender: "female", pitch: 1.1, rate: 1.0 },
+        { id: "f-bright", label: "女聲・明快", gender: "female", pitch: 1.28, rate: 1.07 },
+        { id: "f-calm", label: "女聲・沉穩", gender: "female", pitch: 0.98, rate: 0.93 },
+        { id: "m-steady", label: "男聲・沉穩", gender: "male", pitch: 0.72, rate: 0.96 },
+        { id: "m-bright", label: "男聲・明快", gender: "male", pitch: 0.88, rate: 1.06 },
+        { id: "m-deep", label: "男聲・低沉", gender: "male", pitch: 0.55, rate: 0.9 }
+      ];
+      var FEMALE_HINTS = ["kyoko", "o-ren", "oren", "mei-jia", "meijia", "ting-ting", "tingting", "sin-ji", "sinji", "yuki", "female", "女"];
+      var MALE_HINTS = ["otoya", "hattori", "ichiro", "yu-shu", "yushu", "male", "男"];
+
+      /* ============ state ============ */
+      var settings = Object.assign(
+        { autoPlay: false, voice: "f-gentle", tone: "polite" },
+        lsGet("tzw-settings", {})
+      );
+      var state = {
+        tab: "interpreter",
+        direction: lsGet("tzw-direction", "zh2ja") === "ja2zh" ? "ja2zh" : "zh2ja",
+        conversations: lsGet("tzw-conversations", []),
+        currentId: lsGet("tzw-current", null),
+        glossary: lsGet("tzw-glossary", []),
+        pending: [],
+        listening: false,
+        hearing: false,
+        interim: "",
+        editSeg: null,        /* {id, mode} while a card editor is open */
+        confirmSeg: null,     /* segment id awaiting delete confirm */
+        confirmConv: null     /* conversation id awaiting delete confirm */
+      };
+      if (!Array.isArray(state.conversations)) state.conversations = [];
+      if (!Array.isArray(state.glossary)) state.glossary = [];
+      if (state.currentId && !state.conversations.some(function (c) { return c.id === state.currentId; })) state.currentId = null;
+
+      function saveConversations() { lsSet("tzw-conversations", state.conversations); lsSet("tzw-current", state.currentId); }
+      function saveGlossary() { lsSet("tzw-glossary", state.glossary); }
+      function saveSettings() { lsSet("tzw-settings", settings); }
+      function currentConv() {
+        if (!state.currentId) return null;
+        return state.conversations.find(function (c) { return c.id === state.currentId; }) || null;
+      }
+      function ensureConversation() {
+        var conv = currentConv();
+        if (conv) return conv;
+        conv = { id: uid(), title: "新對話", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), segments: [] };
+        state.conversations.unshift(conv);
+        state.currentId = conv.id;
+        saveConversations();
+        return conv;
+      }
+      function preset() {
+        return VOICE_PRESETS.find(function (p) { return p.id === settings.voice; }) || VOICE_PRESETS[0];
+      }
+      function formatTime(iso) {
+        return new Date(iso).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+      }
+      function formatDateTime(iso) {
+        return new Date(iso).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+
+      /* ============ TTS ============ */
+      var voices = [];
+      function loadVoices() {
+        try {
+          if ("speechSynthesis" in window) voices = window.speechSynthesis.getVoices() || [];
+        } catch (e) { voices = []; }
+        renderDeviceInfo();
+      }
+      function pickVoice(lang, gender) {
+        var prefix = (lang || "").split("-")[0].toLowerCase();
+        var inLang = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf(prefix) === 0; });
+        if (!inLang.length) return null;
+        var hints = gender === "female" ? FEMALE_HINTS : MALE_HINTS;
+        var match = inLang.find(function (v) {
+          var name = (v.name || "").toLowerCase();
+          if (gender === "male" && name.indexOf("female") >= 0) return false;
+          return hints.some(function (h) { return name.indexOf(h) >= 0; });
+        });
+        return match || inLang[0] || null;
+      }
+      function speak(text, lang) {
+        try {
+          if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
+          var synth = window.speechSynthesis;
+          synth.cancel();
+          var utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang;
+          var p = preset();
+          var voice = pickVoice(lang, p.gender);
+          if (voice) utter.voice = voice;
+          utter.pitch = p.pitch;
+          utter.rate = p.rate;
+          synth.speak(utter);
+        } catch (e) { /* TTS unavailable on this device */ }
+      }
+
+      /* ============ glossary + tone ============ */
+      /* Glossary: when the source text contains a glossary source term,
+         swap it for a placeholder token before calling the translation
+         service, then swap the token back to the chosen target term in
+         the result. Works in both directions (ja→zh matches the term's
+         Japanese side). */
+      function applyGlossary(text, direction) {
+        var map = [];
+        var out = text;
+        state.glossary.forEach(function (term) {
+          var from = direction === "zh2ja" ? term.source : term.target;
+          var to = direction === "zh2ja" ? term.target : term.source;
+          if (!from || !to) return;
+          if (out.indexOf(from) < 0) return;
+          var token = "ZXGLOSS" + map.length + "ZX";
+          out = out.split(from).join(" " + token + " ");
+          map.push({ token: token, replacement: to });
+        });
+        return { text: out, map: map };
+      }
+      function restoreGlossary(translated, map) {
+        var applied = false;
+        var out = translated;
+        map.forEach(function (entry) {
+          var re = new RegExp(entry.token, "gi");
+          if (re.test(out)) {
+            out = out.replace(re, entry.replacement);
+            applied = true;
+          }
+        });
+        return { text: out, applied: applied };
+      }
+      /* Tone is a best-effort sentence-ending adjustment on Japanese
+         output only — the free translation service takes no style
+         instructions, and the settings UI says so plainly. */
+      function applyTone(text, direction) {
+        if (direction !== "zh2ja") return text;
+        var out = text;
+        if (settings.tone === "formal") {
+          out = out.split("お願いします").join("お願い申し上げます");
+          out = out.replace(/です。/g, "でございます。");
+          out = out.replace(/です$/g, "でございます");
+        } else if (settings.tone === "casual") {
+          out = out.replace(/ではありません/g, "じゃない");
+          out = out.replace(/でした。/g, "だった。");
+          out = out.replace(/です。/g, "だ。");
+          out = out.replace(/でした$/g, "だった");
+          out = out.replace(/です$/g, "だ");
+        }
+        return out;
+      }
+
+      /* ============ translation (MyMemory, no key, CORS) ============ */
+      function splitChunks(text) {
+        if (text.length <= 420) return [text];
+        var parts = text.match(/[^。！？.!?\n]+[。！？.!?\n]?/g) || [text];
+        var chunks = [];
+        var cur = "";
+        parts.forEach(function (p) {
+          if ((cur + p).length > 420 && cur) { chunks.push(cur); cur = ""; }
+          while (p.length > 420) { chunks.push(p.slice(0, 420)); p = p.slice(420); }
+          cur += p;
+        });
+        if (cur) chunks.push(cur);
+        return chunks;
+      }
+      function fetchWithTimeout(url, ms) {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, ms) : 0;
+        return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(
+          function (r) { if (ctrl) window.clearTimeout(timer); return r; },
+          function (e) { if (ctrl) window.clearTimeout(timer); throw e; }
+        );
+      }
+      function translateChunk(chunk, pair) {
+        var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(chunk) +
+          "&langpair=" + encodeURIComponent(pair[0]) + "|" + encodeURIComponent(pair[1]);
+        return fetchWithTimeout(url, 15000).then(function (res) {
+          if (res.status === 429 || res.status === 403) {
+            throw new Error("QUOTA");
+          }
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(function (data) {
+          var status = data && data.responseStatus != null ? String(data.responseStatus) : "";
+          var translated = data && data.responseData ? String(data.responseData.translatedText || "") : "";
+          if (status === "429" || status === "403" || /MYMEMORY WARNING|QUOTA|INVALID/i.test(translated)) {
+            throw new Error("QUOTA");
+          }
+          if (status !== "200" || !translated.trim()) throw new Error("BAD");
+          return translated;
+        });
+      }
+      function translateWithPair(text, pair) {
+        var chunks = splitChunks(text);
+        var results = [];
+        var chain = Promise.resolve();
+        chunks.forEach(function (chunk) {
+          chain = chain.then(function () {
+            return translateChunk(chunk, pair).then(function (t) { results.push(t); });
+          });
+        });
+        return chain.then(function () { return results.join(""); });
+      }
+      function translateText(rawText, direction) {
+        var prepared = applyGlossary(rawText, direction);
+        var pairs = API_PAIRS[direction];
+        function attempt(idx) {
+          return translateWithPair(prepared.text, pairs[idx]).catch(function (err) {
+            if (err && err.message === "QUOTA") throw err;
+            if (idx + 1 < pairs.length) return attempt(idx + 1);
+            throw err;
+          });
+        }
+        return attempt(0).then(function (translated) {
+          var restored = restoreGlossary(translated, prepared.map);
+          return { translation: applyTone(restored.text.trim(), direction), glossaryApplied: restored.applied };
+        }).catch(function (err) {
+          if (err && err.message === "QUOTA") {
+            throw new Error("免費翻譯服務目前忙碌或今日額度已用完，請稍後再試一次。");
+          }
+          throw new Error("翻譯服務連線失敗，請確認網路後再試一次。");
+        });
+      }
+
+      /* ============ icons (inline SVG strings) ============ */
+      function svgIcon(paths, size) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="' + (size || 17) + '" height="' + (size || 17) + '" aria-hidden="true">' + paths + "</svg>";
+      }
+      var ICON = {
+        volume: svgIcon('<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'),
+        pencil: svgIcon('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>', 16),
+        trash: svgIcon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 16),
+        check: svgIcon('<path d="M20 6 9 17l-5-5"/>', 14),
+        play: svgIcon('<polygon points="6 3 20 12 6 21 6 3"/>', 14),
+        alert: svgIcon('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 16)
+      };
+
+      /* ============ DOM refs ============ */
+      function $(id) { return document.getElementById(id); }
+      var els = {
+        main: $("main"), stream: $("stream"), convTitle: $("conv-title"),
+        input: $("input-text"), inputForm: $("input-form"), sendBtn: $("btn-send"),
+        micBtn: $("btn-mic"), micIcon: $("mic-icon"), iosHint: $("ios-hint"),
+        dirZh: $("dir-zh2ja"), dirJa: $("dir-ja2zh"), dockStatus: $("dock-status"),
+        commitBtn: $("btn-commit"), dockAlert: $("dock-alert"), dockWrap: $("dock-wrap"),
+        autoplay1: $("switch-autoplay"), autoplay2: $("switch-autoplay-2"),
+        voiceSelect: $("voice-select"), voiceList: $("voice-list"),
+        historyList: $("history-list"), historyError: $("history-error"),
+        glossaryList: $("glossary-list"), glossError: $("gloss-error"),
+        toneRow: $("tone-row"), toneHint: $("tone-hint"), deviceInfo: $("device-info")
+      };
+
+      /* ============ auto-scroll (stick to bottom) ============ */
+      var stick = true;
+      window.addEventListener("scroll", function () {
+        var doc = document.documentElement;
+        stick = doc.scrollHeight - (window.scrollY + window.innerHeight) < 180;
+      }, { passive: true });
+      function scrollToBottom() {
+        if (!stick) return;
+        window.requestAnimationFrame(function () {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+        });
+      }
+
+      /* ============ rendering: interpreter ============ */
+      function segmentCardHTML(seg) {
+        var html = '<article class="card" data-seg="' + seg.id + '">';
+        html += '<div class="card-head"><span class="dir">' + esc(DIR_LABEL[seg.direction]) + "</span><span>" + esc(formatTime(seg.createdAt)) + "</span>";
+        if (seg.glossaryApplied) html += '<span class="gloss-badge">已套用詞彙</span>';
+        html += '<span class="card-actions">' +
+          '<button type="button" class="icon-btn" data-action="speak" aria-label="朗讀譯文">' + ICON.volume + "</button>" +
+          '<button type="button" class="icon-btn" data-action="edit-original" aria-label="編輯原文並重新翻譯">' + ICON.pencil + "</button>" +
+          '<button type="button" class="icon-btn danger" data-action="ask-delete" aria-label="刪除這一句">' + ICON.trash + "</button>" +
+          "</span></div>";
+
+        var editing = state.editSeg && state.editSeg.id === seg.id ? state.editSeg.mode : null;
+        if (editing === "translation") {
+          html += '<div class="edit-box"><label for="edit-trans-' + seg.id + '">直接改譯文</label>' +
+            '<textarea id="edit-trans-' + seg.id + '" rows="2">' + esc(seg.translation) + "</textarea>" +
+            '<div class="btn-row"><button type="button" class="btn-primary" data-action="save-translation">' + ICON.check + '儲存</button>' +
+            '<button type="button" class="btn-ghost" data-action="cancel-edit">取消</button></div></div>';
+        } else {
+          html += '<button type="button" class="translation-text" data-action="edit-translation" aria-label="點一下直接修改譯文"><span lang="' + (seg.direction === "zh2ja" ? "ja" : "zh-TW") + '">' + esc(seg.translation) + "</span></button>";
+        }
+        if (editing === "original") {
+          html += '<div class="edit-box"><label for="edit-orig-' + seg.id + '">修改原文，送出後立刻重翻</label>' +
+            '<textarea id="edit-orig-' + seg.id + '" rows="2">' + esc(seg.original) + "</textarea>" +
+            '<div class="btn-row"><button type="button" class="btn-primary" data-action="save-original">' + ICON.check + '重新翻譯</button>' +
+            '<button type="button" class="btn-ghost" data-action="cancel-edit">取消</button></div></div>';
+        } else {
+          html += '<button type="button" class="original-text" data-action="edit-original" aria-label="點一下修改原文並重新翻譯">' + esc(seg.original) + "</button>";
+        }
+        if (!editing) html += '<p class="tap-hint">點一下譯文或原文，就能直接修改</p>';
+        if (seg.error) html += '<p class="alert" role="alert">' + esc(seg.error) + "</p>";
+        if (state.confirmSeg === seg.id) {
+          html += '<div class="confirm-row"><span>確定刪除這一句？</span>' +
+            '<button type="button" class="btn-danger" data-action="do-delete">刪除</button>' +
+            '<button type="button" class="btn-ghost" data-action="cancel-delete">取消</button></div>';
+        }
+        html += "</article>";
+        return html;
+      }
+      function pendingCardHTML(p) {
+        var html = '<article class="card" aria-live="polite"><div class="card-head"><span class="dir">' + esc(DIR_LABEL[p.direction]) + "</span></div>";
+        html += '<p style="margin-top:0.35rem;font-size:1rem;line-height:1.6;overflow-wrap:anywhere;">' + esc(p.original) + "</p>";
+        if (p.stage === "error") {
+          html += '<p class="alert" role="alert">' + esc(p.error || "翻譯失敗") + "</p>" +
+            '<div class="btn-row"><button type="button" class="btn-primary" data-pending-retry="' + p.tempId + '">重試</button>' +
+            '<button type="button" class="btn-ghost" data-pending-discard="' + p.tempId + '">捨棄這句</button></div>';
+        } else {
+          html += '<p class="status-line"><span class="spinner"></span> 翻譯中…</p>';
+        }
+        html += "</article>";
+        return html;
+      }
+      function renderStream() {
+        var conv = currentConv();
+        var segments = conv ? conv.segments : [];
+        els.convTitle.textContent = conv ? conv.title : "新對話 — 輸入文字就會自動建立";
+        var html = "";
+        if (!conv && state.pending.length === 0) {
+          html += '<p class="empty-note">在下方輸入框打字（或用鍵盤上的麥克風聽寫），按送出就會翻譯。翻好的句子會一句一句出現在這裡，並存成紀錄。</p>';
+        }
+        segments.forEach(function (seg) { html += segmentCardHTML(seg); });
+        state.pending.forEach(function (p) { html += pendingCardHTML(p); });
+        if (state.listening && state.interim) {
+          html += '<article class="live-card" aria-live="polite"><p class="live-head"><span class="live-dot' + (state.hearing ? " on" : "") + '"></span>辨識中 — ' + (state.direction === "zh2ja" ? "中文" : "日文") + "</p>" +
+            '<p class="live-text">' + esc(state.interim) + "</p>" +
+            '<p class="tap-hint">說完停頓一下就會自動送出翻譯；等不及也可以按下方「翻這句」。</p></article>';
+        }
+        els.stream.innerHTML = html;
+        if (state.editSeg) {
+          var ta = document.querySelector(state.editSeg.mode === "translation" ? "#edit-trans-" + CSS.escape(state.editSeg.id) : "#edit-orig-" + CSS.escape(state.editSeg.id));
+          if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }
+        }
+        scrollToBottom();
+      }
+
+      /* ============ translation pipeline ============ */
+      var tempCounter = 0;
+      function processSentence(text, direction) {
+        var trimmed = (text || "").trim();
+        if (!trimmed) return;
+        var tempId = ++tempCounter;
+        state.pending.push({ tempId: tempId, original: trimmed, direction: direction, stage: "busy", error: "" });
+        stick = true;
+        renderStream();
+        translateText(trimmed, direction).then(function (result) {
+          state.pending = state.pending.filter(function (p) { return p.tempId !== tempId; });
+          var conv = ensureConversation();
+          var seg = {
+            id: uid(), original: trimmed, translation: result.translation,
+            direction: direction, createdAt: new Date().toISOString(),
+            glossaryApplied: result.glossaryApplied, error: ""
+          };
+          conv.segments.push(seg);
+          if (conv.segments.length === 1) conv.title = trimmed.length > 18 ? trimmed.slice(0, 18) + "…" : trimmed;
+          conv.updatedAt = new Date().toISOString();
+          saveConversations();
+          stick = true;
+          renderStream();
+          renderHistory();
+          if (settings.autoPlay) speak(seg.translation, TGT_LANG[direction]);
+        }).catch(function (err) {
+          state.pending = state.pending.map(function (p) {
+            return p.tempId === tempId ? Object.assign({}, p, { stage: "error", error: err && err.message ? err.message : "翻譯失敗，請重試" }) : p;
+          });
+          renderStream();
+        });
+      }
+
+      /* ============ rendering: history ============ */
+      function renderHistory() {
+        var sorted = state.conversations.slice().sort(function (a, b) {
+          return String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt));
+        });
+        if (!sorted.length) {
+          els.historyList.innerHTML = '<p class="empty-note">還沒有紀錄。回到「通譯」輸入第一句話，就會自動建立對話。</p>';
+          return;
+        }
+        els.historyList.innerHTML = sorted.map(function (c) {
+          var html = '<article class="hist-card"><div class="hist-row">' +
+            '<button type="button" class="hist-open" data-open-conv="' + c.id + '"><p class="hist-title">' + esc(c.title) +
+            (state.currentId === c.id ? '<span class="current-badge">目前開啟</span>' : "") +
+            '</p><p class="hist-meta">' + esc(formatDateTime(c.createdAt)) + "・" + c.segments.length + " 句</p></button>";
+          if (state.confirmConv === c.id) {
+            html += '<span style="display:flex;gap:0.3rem;flex:none;"><button type="button" class="btn-danger" data-del-conv="' + c.id + '">確定刪除</button>' +
+              '<button type="button" class="btn-ghost" data-cancel-del-conv="1">取消</button></span>';
+          } else {
+            html += '<button type="button" class="icon-btn danger" data-ask-del-conv="' + c.id + '" aria-label="刪除對話">' + ICON.trash + "</button>";
+          }
+          html += "</div></article>";
+          return html;
+        }).join("");
+      }
+
+      /* ============ rendering: glossary / settings ============ */
+      function renderGlossary() {
+        els.toneRow.innerHTML = TONES.map(function (t) {
+          return '<button type="button" class="tone-btn" role="radio" aria-checked="' + (settings.tone === t.id) + '" data-tone="' + t.id + '">' + esc(t.label) + "</button>";
+        }).join("");
+        var tone = TONES.find(function (t) { return t.id === settings.tone; }) || TONES[0];
+        els.toneHint.textContent = tone.hint;
+        if (!state.glossary.length) {
+          els.glossaryList.innerHTML = '<p class="status-line">尚無詞彙。先加幾個店名、人名，翻譯會更貼近你的用法。</p>';
+          return;
+        }
+        els.glossaryList.innerHTML = state.glossary.map(function (t) {
+          return '<div class="term-row"><p class="term-main">' + esc(t.source) + ' <span class="arrow">→</span> <span class="tgt">' + esc(t.target) + "</span>" +
+            (t.note ? '<span class="term-note">' + esc(t.note) + "</span>" : "") +
+            '</p><button type="button" class="icon-btn danger" data-del-term="' + t.id + '" aria-label="刪除詞彙">' + ICON.trash + "</button></div>";
+        }).join("");
+      }
+      function renderVoiceOptions() {
+        els.voiceSelect.innerHTML = VOICE_PRESETS.map(function (p) {
+          return '<option value="' + p.id + '"' + (settings.voice === p.id ? " selected" : "") + ">" + esc(p.label) + "</option>";
+        }).join("");
+        els.voiceList.innerHTML = VOICE_PRESETS.map(function (p) {
+          return '<div class="voice-row' + (settings.voice === p.id ? " selected" : "") + '">' +
+            '<button type="button" class="voice-name" data-voice="' + p.id + '" aria-pressed="' + (settings.voice === p.id) + '">' + esc(p.label) +
+            (settings.voice === p.id ? '<span class="in-use">使用中</span>' : "") + "</button>" +
+            '<button type="button" class="try-btn" data-voice-try="' + p.id + '" aria-label="試聽">' + ICON.play + "試聽</button></div>";
+        }).join("");
+      }
+      function renderDeviceInfo() {
+        if (!els.deviceInfo) return;
+        var ja = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("ja") === 0; }).length;
+        var zh = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("zh") === 0; }).length;
+        els.deviceInfo.textContent = "此裝置偵測：語音辨識 " + (srSupported ? "支援" : "不支援（iPhone Safari 即屬此類）") +
+          "・朗讀 " + (("speechSynthesis" in window) ? "支援" : "不支援") + "・日文聲音 " + ja + " 個・中文聲音 " + zh + " 個";
+      }
+      function renderSettings() {
+        els.autoplay1.setAttribute("aria-checked", settings.autoPlay ? "true" : "false");
+        els.autoplay2.setAttribute("aria-checked", settings.autoPlay ? "true" : "false");
+      }
+      function renderDirection() {
+        els.dirZh.setAttribute("aria-pressed", state.direction === "zh2ja" ? "true" : "false");
+        els.dirJa.setAttribute("aria-pressed", state.direction === "ja2zh" ? "true" : "false");
+        els.input.placeholder = state.direction === "zh2ja" ? "輸入中文，按送出翻譯…" : "日本語を入力して送信…";
+        if (!state.listening) {
+          els.dockStatus.textContent = srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫";
+        }
+      }
+
+      /* ============ tabs ============ */
+      function setTab(tab) {
+        state.tab = tab;
+        ["interpreter", "history", "glossary", "settings"].forEach(function (t) {
+          $("page-" + t).hidden = t !== tab;
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+        });
+        els.dockWrap.style.display = tab === "interpreter" ? "" : "none";
+        els.main.classList.toggle("other-tab", tab !== "interpreter");
+        if (tab === "history") renderHistory();
+        if (tab === "glossary") renderGlossary();
+        if (tab === "settings") { renderVoiceOptions(); renderSettings(); renderDeviceInfo(); }
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
+      });
+
+      /* ============ interpreter events ============ */
+      $("btn-new-conv").addEventListener("click", function () {
+        state.currentId = null;
+        state.pending = [];
+        state.editSeg = null;
+        state.confirmSeg = null;
+        saveConversations();
+        renderStream();
+        renderHistory();
+      });
+      function toggleAutoPlay() {
+        settings.autoPlay = !settings.autoPlay;
+        saveSettings();
+        renderSettings();
+      }
+      els.autoplay1.addEventListener("click", toggleAutoPlay);
+      els.autoplay2.addEventListener("click", toggleAutoPlay);
+      els.voiceSelect.addEventListener("change", function () {
+        settings.voice = els.voiceSelect.value;
+        saveSettings();
+        renderVoiceOptions();
+      });
+      function setDirection(dir) {
+        if (state.direction === dir) return;
+        state.direction = dir;
+        lsSet("tzw-direction", dir);
+        renderDirection();
+        if (state.listening) restartRecognition();
+      }
+      els.dirZh.addEventListener("click", function () { setDirection("zh2ja"); });
+      els.dirJa.addEventListener("click", function () { setDirection("ja2zh"); });
+
+      els.inputForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = els.input.value.trim();
+        if (!text) {
+          showDockAlert("請先輸入要翻譯的文字。");
+          els.input.focus();
+          return;
+        }
+        hideDockAlert();
+        els.input.value = "";
+        processSentence(text, state.direction);
+      });
+      $("ios-hint-go").addEventListener("click", function () { els.input.focus(); });
+      function showDockAlert(msg) {
+        els.dockAlert.innerHTML = ICON.alert + "<span>" + esc(msg) + "</span>";
+        els.dockAlert.hidden = false;
+      }
+      function hideDockAlert() { els.dockAlert.hidden = true; els.dockAlert.innerHTML = ""; }
+
+      /* Stream clicks (cards + pending) via delegation */
+      els.stream.addEventListener("click", function (e) {
+        var retryBtn = e.target.closest("[data-pending-retry]");
+        if (retryBtn) {
+          var pid = Number(retryBtn.getAttribute("data-pending-retry"));
+          var p = state.pending.find(function (x) { return x.tempId === pid; });
+          if (p) {
+            state.pending = state.pending.filter(function (x) { return x.tempId !== pid; });
+            processSentence(p.original, p.direction);
+          }
+          return;
+        }
+        var discardBtn = e.target.closest("[data-pending-discard]");
+        if (discardBtn) {
+          var did = Number(discardBtn.getAttribute("data-pending-discard"));
+          state.pending = state.pending.filter(function (x) { return x.tempId !== did; });
+          renderStream();
+          return;
+        }
+        var actionBtn = e.target.closest("[data-action]");
+        if (!actionBtn) return;
+        var card = actionBtn.closest("[data-seg]");
+        if (!card) return;
+        var segId = card.getAttribute("data-seg");
+        var conv = currentConv();
+        if (!conv) return;
+        var seg = conv.segments.find(function (s) { return s.id === segId; });
+        if (!seg) return;
+        var action = actionBtn.getAttribute("data-action");
+        if (action === "speak") {
+          speak(seg.translation, TGT_LANG[seg.direction]);
+        } else if (action === "edit-original" || action === "edit-translation") {
+          state.editSeg = { id: segId, mode: action === "edit-original" ? "original" : "translation" };
+          state.confirmSeg = null;
+          seg.error = "";
+          renderStream();
+        } else if (action === "cancel-edit") {
+          state.editSeg = null;
+          renderStream();
+        } else if (action === "save-translation") {
+          var taT = $("edit-trans-" + segId);
+          var valT = taT ? taT.value.trim() : "";
+          if (!valT) { seg.error = "譯文不能是空白。"; renderStream(); return; }
+          seg.translation = valT;
+          seg.error = "";
+          state.editSeg = null;
+          conv.updatedAt = new Date().toISOString();
+          saveConversations();
+          renderStream();
+        } else if (action === "save-original") {
+          var taO = $("edit-orig-" + segId);
+          var valO = taO ? taO.value.trim() : "";
+          if (!valO) { seg.error = "原文不能是空白。"; renderStream(); return; }
+          state.editSeg = null;
+          seg.error = "";
+          /* Remove the old card and re-run it through translation. */
+          conv.segments = conv.segments.filter(function (s) { return s.id !== segId; });
+          saveConversations();
+          renderStream();
+          processSentence(valO, seg.direction);
+        } else if (action === "ask-delete") {
+          state.confirmSeg = segId;
+          state.editSeg = null;
+          renderStream();
+        } else if (action === "cancel-delete") {
+          state.confirmSeg = null;
+          renderStream();
+        } else if (action === "do-delete") {
+          conv.segments = conv.segments.filter(function (s) { return s.id !== segId; });
+          state.confirmSeg = null;
+          conv.updatedAt = new Date().toISOString();
+          saveConversations();
+          renderStream();
+          renderHistory();
+        }
+      });
+
+      /* ============ history events ============ */
+      els.historyList.addEventListener("click", function (e) {
+        var openBtn = e.target.closest("[data-open-conv]");
+        if (openBtn) {
+          state.currentId = openBtn.getAttribute("data-open-conv");
+          state.editSeg = null;
+          state.confirmSeg = null;
+          saveConversations();
+          renderStream();
+          setTab("interpreter");
+          return;
+        }
+        var askBtn = e.target.closest("[data-ask-del-conv]");
+        if (askBtn) { state.confirmConv = askBtn.getAttribute("data-ask-del-conv"); renderHistory(); return; }
+        if (e.target.closest("[data-cancel-del-conv]")) { state.confirmConv = null; renderHistory(); return; }
+        var delBtn = e.target.closest("[data-del-conv]");
+        if (delBtn) {
+          var id = delBtn.getAttribute("data-del-conv");
+          state.conversations = state.conversations.filter(function (c) { return c.id !== id; });
+          if (state.currentId === id) state.currentId = null;
+          state.confirmConv = null;
+          saveConversations();
+          renderHistory();
+          renderStream();
+        }
+      });
+
+      /* ============ glossary events ============ */
+      $("glossary-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var src = $("gloss-src").value.trim();
+        var tgt = $("gloss-tgt").value.trim();
+        var note = $("gloss-note").value.trim();
+        if (!src) { showGlossError("請輸入原詞"); return; }
+        if (!tgt) { showGlossError("請輸入指定譯法"); return; }
+        state.glossary.unshift({ id: uid(), source: src, target: tgt, note: note });
+        saveGlossary();
+        $("gloss-src").value = ""; $("gloss-tgt").value = ""; $("gloss-note").value = "";
+        els.glossError.hidden = true;
+        renderGlossary();
+      });
+      function showGlossError(msg) { els.glossError.textContent = msg; els.glossError.hidden = false; }
+      els.glossaryList.addEventListener("click", function (e) {
+        var del = e.target.closest("[data-del-term]");
+        if (!del) return;
+        var id = del.getAttribute("data-del-term");
+        state.glossary = state.glossary.filter(function (t) { return t.id !== id; });
+        saveGlossary();
+        renderGlossary();
+      });
+      els.toneRow.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-tone]");
+        if (!btn) return;
+        settings.tone = btn.getAttribute("data-tone");
+        saveSettings();
+        renderGlossary();
+      });
+
+      /* ============ settings events ============ */
+      els.voiceList.addEventListener("click", function (e) {
+        var tryBtn = e.target.closest("[data-voice-try]");
+        if (tryBtn) {
+          settings.voice = tryBtn.getAttribute("data-voice-try");
+          saveSettings();
+          renderVoiceOptions();
+          els.voiceSelect.value = settings.voice;
+          window.setTimeout(function () { speak("こんにちは。本日の売上をご報告いたします。", "ja-JP"); }, 60);
+          return;
+        }
+        var pickBtn = e.target.closest("[data-voice]");
+        if (pickBtn) {
+          settings.voice = pickBtn.getAttribute("data-voice");
+          saveSettings();
+          renderVoiceOptions();
+          els.voiceSelect.value = settings.voice;
+        }
+      });
+
+      /* ============ speech recognition (capability-detected) ============ */
+      function getSRCtor() {
+        var w = window;
+        return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+      }
+      var srSupported = getSRCtor() !== null;
+      var recog = null;
+      var desiredListening = false;
+      var interimText = "";
+      var lastChangeAt = 0;
+      var lastCommit = { text: "", at: 0 };
+      var hearingTimer = 0;
+      var srHealth = { results: 0, restarts: 0, lastError: "", startedAt: 0 };
+
+      function noteHearing() {
+        state.hearing = true;
+        window.clearTimeout(hearingTimer);
+        hearingTimer = window.setTimeout(function () { state.hearing = false; renderStream(); }, 1400);
+        renderStream();
+      }
+      function commitUtterance(raw) {
+        var text = (raw || "").trim();
+        if (!text) return;
+        var now = Date.now();
+        if (lastCommit.text === text && now - lastCommit.at < 3000) return;
+        lastCommit = { text: text, at: now };
+        interimText = "";
+        lastChangeAt = 0;
+        state.interim = "";
+        processSentence(text, state.direction);
+      }
+      function tripBreaker(code) {
+        desiredListening = false;
+        state.listening = false;
+        state.hearing = false;
+        teardownRecog();
+        updateMicUI();
+        renderStream();
+        showDockAlert("語音辨識啟動了，卻一直沒有回傳任何文字" + (code ? "（辨識器錯誤：" + code + "）" : "") + "。請改用打字輸入，或用鍵盤上的麥克風聽寫。");
+        els.input.focus();
+      }
+      function teardownRecog() {
+        if (!recog) return;
+        var r = recog;
+        recog = null;
+        r.onresult = null; r.onerror = null; r.onend = null;
+        r.onstart = null; r.onaudiostart = null; r.onspeechstart = null; r.onspeechend = null;
+        try { r.stop(); } catch (e) {}
+      }
+      function launchRecognition() {
+        var Ctor = getSRCtor();
+        if (!Ctor) return;
+        teardownRecog();
+        var rec = new Ctor();
+        rec.lang = SRC_LANG[state.direction];
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.onaudiostart = function () { noteHearing(); };
+        rec.onspeechstart = function () { noteHearing(); };
+        rec.onspeechend = function () { state.hearing = false; };
+        rec.onresult = function (ev) {
+          srHealth.results += 1;
+          noteHearing();
+          var interim = "";
+          var finalText = null;
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            var r = ev.results[i];
+            if (!r || !r[0]) continue;
+            if (r.isFinal) finalText = (finalText || "") + r[0].transcript;
+            else interim += r[0].transcript;
+          }
+          if (finalText != null) {
+            commitUtterance(finalText);
+            renderStream();
+          }
+          if (interim) {
+            if (interim !== interimText) { interimText = interim; lastChangeAt = Date.now(); }
+            state.interim = interim;
+            renderStream();
+          }
+          updateMicUI();
+        };
+        rec.onerror = function (ev) {
+          var code = (ev && ev.error) || "unknown";
+          srHealth.lastError = code;
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            desiredListening = false;
+            state.listening = false;
+            state.hearing = false;
+            updateMicUI();
+            renderStream();
+            showDockAlert("麥克風未授權：請允許瀏覽器使用麥克風，再重新開始辨識。");
+          } else if (code === "audio-capture" || code === "language-not-supported") {
+            tripBreaker(code);
+          }
+        };
+        rec.onend = function () {
+          if (!desiredListening) return;
+          if (srHealth.results === 0) {
+            srHealth.restarts += 1;
+            if (srHealth.restarts >= 5 && Date.now() - srHealth.startedAt > 10000) {
+              tripBreaker(srHealth.lastError);
+              return;
+            }
+          }
+          window.setTimeout(function () { if (desiredListening) launchRecognition(); }, 250);
+        };
+        recog = rec;
+        try { rec.start(); } catch (e) {}
+      }
+      function restartRecognition() {
+        interimText = "";
+        lastChangeAt = 0;
+        state.interim = "";
+        teardownRecog();
+        if (desiredListening) launchRecognition();
+        renderStream();
+        updateMicUI();
+      }
+      function startListening() {
+        if (!srSupported) return;
+        hideDockAlert();
+        interimText = "";
+        lastChangeAt = 0;
+        srHealth = { results: 0, restarts: 0, lastError: "", startedAt: Date.now() };
+        desiredListening = true;
+        state.listening = true;
+        launchRecognition();
+        updateMicUI();
+        renderStream();
+      }
+      function stopListening() {
+        desiredListening = false;
+        state.listening = false;
+        state.hearing = false;
+        window.clearTimeout(hearingTimer);
+        if (interimText.trim()) commitUtterance(interimText);
+        interimText = "";
+        state.interim = "";
+        teardownRecog();
+        updateMicUI();
+        renderStream();
+      }
+      function updateMicUI() {
+        if (!srSupported) {
+          els.micBtn.hidden = true;
+          els.iosHint.hidden = false;
+          els.dockStatus.textContent = "打字輸入，或用鍵盤聽寫";
+          els.commitBtn.hidden = true;
+          return;
+        }
+        els.micBtn.hidden = false;
+        els.iosHint.hidden = true;
+        els.micBtn.classList.toggle("recording", state.listening);
+        els.micBtn.setAttribute("aria-pressed", state.listening ? "true" : "false");
+        els.micBtn.setAttribute("aria-label", state.listening ? "停止辨識" : "開始辨識");
+        els.micIcon.innerHTML = state.listening
+          ? '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>'
+          : '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
+        els.dockStatus.textContent = state.listening
+          ? (state.hearing ? "正在聽" + (state.direction === "zh2ja" ? "中文" : "日文") + "…" : "等待說話…")
+          : "打字輸入，或按麥克風說話";
+        els.commitBtn.hidden = !(state.listening && state.interim);
+      }
+      els.micBtn.addEventListener("click", function () {
+        if (state.listening) stopListening(); else startListening();
+      });
+      els.commitBtn.addEventListener("click", function () {
+        if (interimText.trim()) {
+          commitUtterance(interimText);
+          restartRecognition();
+        }
+      });
+      /* Silence-settle: interim unchanged for a while = sentence done. */
+      window.setInterval(function () {
+        if (!state.listening) return;
+        var text = interimText.trim();
+        if (!text || !lastChangeAt) return;
+        var idle = Date.now() - lastChangeAt;
+        var endsSentence = /[。！？.!?…~]$/.test(text);
+        if (idle > (endsSentence ? 900 : 1400)) {
+          commitUtterance(text);
+          restartRecognition();
+        }
+      }, 350);
+
+      /* ============ init ============ */
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        if (typeof window.speechSynthesis.addEventListener === "function") {
+          try { window.speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) {}
+        } else if ("onvoiceschanged" in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+      }
+      renderSettings();
+      renderVoiceOptions();
+      renderDirection();
+      renderStream();
+      renderHistory();
+      renderGlossary();
+      updateMicUI();
+      setTab("interpreter");
+    </script>
+  </body>
+</html>

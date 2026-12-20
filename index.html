@@ -231,7 +231,7 @@
         70% { box-shadow: 0 0 0 16px rgba(228,87,46,0); }
         100% { box-shadow: 0 0 0 0 rgba(228,87,46,0); }
       }
-      @media (prefers-reduced-motion: reduce) { .mic-btn.recording { animation: none; } .spinner { animation-duration: 1.6s; } }
+      @media (prefers-reduced-motion: reduce) { .mic-btn.recording, .mic-btn.needs-tap { animation: none; } .spinner { animation-duration: 1.6s; } }
       .dir-group {
         display: flex; align-items: center; gap: 0.25rem; flex: none;
         border: 1px solid var(--border); background: var(--bg);
@@ -248,6 +248,19 @@
         flex: none; border: none; border-radius: 999px;
         background: var(--record); color: var(--on-record);
         padding: 0.4rem 0.8rem; font-size: 0.75rem; font-weight: 700; min-height: 2.25rem;
+      }
+      /* Auto-restart was blocked (WebKit gesture rule): the mic grows
+         into a big, obvious tap target instead of pretending to listen. */
+      .mic-btn.needs-tap {
+        width: 3.5rem; height: 3.5rem; min-height: 3.5rem;
+        background: var(--record); color: var(--on-record);
+        animation: pulse-ring 1.6s ease-out infinite;
+      }
+      .mic-btn.needs-tap svg { width: 1.6rem; height: 1.6rem; }
+      .resume-btn {
+        flex: none; border: none; border-radius: 999px;
+        background: var(--record); color: var(--on-record);
+        padding: 0.55rem 1rem; font-size: 0.9375rem; font-weight: 700; min-height: 2.75rem;
       }
       nav.main-nav {
         margin-top: 0.5rem;
@@ -394,8 +407,10 @@
               <li>方向自己選：輸入列旁邊就是「中→日／日→中」切換鈕，對話中隨時點、立刻生效。</li>
               <li>在下方輸入框打字，按送出就會翻譯，一句一張卡片：譯文大字在前、原文小字在後。</li>
               <li>點一下卡片的譯文可以改字、點原文可以修改後重新翻譯；垃圾桶可以刪掉單句。</li>
-              <li>iPhone 說話輸入：點輸入框，再點鍵盤上的麥克風圖示，用 iOS 聽寫把話變成文字，再按送出翻譯。</li>
+              <li>iPhone 說話輸入：可以直接按下方麥克風鈕說話；iOS 有時不讓程式在每句結束後自動重新開始聆聽，畫面出現「點一下繼續說」時，點一下麥克風就能接著說下一句。也可以改用鍵盤上的麥克風圖示聽寫，再按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
+              <li>聆聽中如果卡住（一直顯示等待說話、講話沒反應），直接點一下麥克風鈕：它會把辨識器整個重置並重新開始聽，不用關掉重開。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web3</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
             </ul>
@@ -406,7 +421,7 @@
           <h2>目前限制</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
-              <li>iOS Safari 不支援網頁語音辨識，所以 iPhone 上以打字與鍵盤聽寫為主；支援辨識的瀏覽器（例如 Android／桌面 Chrome）會多一顆麥克風按鈕，可以點一下開始、再點一下停止。</li>
+              <li>iOS Safari 的語音辨識在每句結束後，系統可能不允許程式自動重新開始聆聽；這時麥克風鈕會變大並顯示「點一下繼續說」，點一下就能繼續下一句，不是故障。其他支援辨識的瀏覽器（例如 Android／桌面 Chrome）通常會自動接續，可以連續說很多句。</li>
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
               <li>沒有自動偵測語種：輸入前請先用輸入列旁的切換鈕選好方向。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
@@ -444,6 +459,7 @@
             </div>
             <p class="dock-status" id="dock-status" role="status">打字輸入，或用鍵盤聽寫</p>
             <button type="button" class="commit-btn" id="btn-commit" hidden>翻這句</button>
+            <button type="button" class="resume-btn" id="btn-resume" hidden>點一下繼續說</button>
           </div>
         </div>
       </div>
@@ -489,6 +505,25 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
       }
+
+      /* ============ build version ============ */
+      /* Visible version marker: if the settings page does not show this
+         exact string, the phone is still running a cached old build —
+         close the tab completely and reopen the link once. */
+      var APP_BUILD = "2026-12-20-web3";
+      try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
+      try {
+        /* Tag the URL with ?v=<build> (no reload) so the address the
+           user reopens/bookmarks points at this build, and a stale
+           no-query URL is visibly different from the current one. */
+        if (window.history && typeof window.history.replaceState === "function") {
+          var buildParams = new URLSearchParams(window.location.search || "");
+          if (buildParams.get("v") !== APP_BUILD) {
+            buildParams.set("v", APP_BUILD);
+            window.history.replaceState(null, "", window.location.pathname + "?" + buildParams.toString() + (window.location.hash || ""));
+          }
+        }
+      } catch (e) { /* replaceState unavailable (sandboxed iframe) — marker text still shows the build */ }
 
       /* ============ constants ============ */
       var DIR_LABEL = { zh2ja: "中文 → 日文", ja2zh: "日文 → 中文" };
@@ -871,7 +906,7 @@
         input: $("input-text"), inputForm: $("input-form"), sendBtn: $("btn-send"),
         micBtn: $("btn-mic"), micIcon: $("mic-icon"), iosHint: $("ios-hint"),
         dirZh: $("dir-zh2ja"), dirJa: $("dir-ja2zh"), dockStatus: $("dock-status"),
-        commitBtn: $("btn-commit"), dockAlert: $("dock-alert"), dockWrap: $("dock-wrap"),
+        commitBtn: $("btn-commit"), resumeBtn: $("btn-resume"), dockAlert: $("dock-alert"), dockWrap: $("dock-wrap"),
         autoplay1: $("switch-autoplay"), autoplay2: $("switch-autoplay-2"),
         voiceSelect: $("voice-select"), voiceList: $("voice-list"),
         historyList: $("history-list"), historyError: $("history-error"),
@@ -953,6 +988,10 @@
         }
         segments.forEach(function (seg) { html += segmentCardHTML(seg); });
         state.pending.forEach(function (p) { html += pendingCardHTML(p); });
+        if (awaitingTap) {
+          html += '<article class="live-card"><p class="live-head"><span class="live-dot"></span>上一句完成了</p>' +
+            '<p class="live-text">這支手機不讓程式自動接著聽下一句。點一下下方變大的麥克風鈕（或「點一下繼續說」），就能接著說下一句。</p></article>';
+        }
         if (state.listening && state.interim) {
           html += '<article class="live-card" aria-live="polite"><p class="live-head"><span class="live-dot' + (state.hearing ? " on" : "") + '"></span>辨識中 — ' + (state.direction === "zh2ja" ? "中文" : "日文") + "</p>" +
             '<p class="live-text">' + esc(state.interim) + "</p>" +
@@ -1061,7 +1100,7 @@
         if (!els.deviceInfo) return;
         var ja = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("ja") === 0; }).length;
         var zh = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf("zh") === 0; }).length;
-        els.deviceInfo.textContent = "此裝置偵測：語音辨識 " + (srSupported ? "支援" : "不支援（iPhone Safari 即屬此類）") +
+        els.deviceInfo.textContent = "此裝置偵測：語音辨識 " + (srSupported ? "支援" : "不支援") +
           "・朗讀 " + (("speechSynthesis" in window) ? "支援" : "不支援") + "・日文聲音 " + ja + " 個・中文聲音 " + zh + " 個";
       }
       function renderSettings() {
@@ -1072,7 +1111,7 @@
         els.dirZh.setAttribute("aria-pressed", state.direction === "zh2ja" ? "true" : "false");
         els.dirJa.setAttribute("aria-pressed", state.direction === "ja2zh" ? "true" : "false");
         els.input.placeholder = state.direction === "zh2ja" ? "輸入中文，按送出翻譯…" : "日本語を入力して送信…";
-        if (!state.listening) {
+        if (!state.listening && !awaitingTap) {
           els.dockStatus.textContent = srSupported ? "打字輸入，或按麥克風說話" : "打字輸入，或用鍵盤聽寫";
         }
       }
@@ -1329,7 +1368,13 @@
            stops the mic and tells the user how to recover (tap the mic to
            retry, or use keyboard dictation) instead of looping silently;
          - pauses when the page is hidden (screen lock / app switch kills
-           mobile recognition sessions) and resumes when visible again. */
+           mobile recognition sessions) and resumes when visible again;
+         - detects the WebKit gesture gate: iOS Safari may silently
+           refuse a programmatic (non-gesture) start() after a sentence,
+           so every launch tracks whether any event confirms it alive —
+           an unconfirmed auto-restart switches the UI to an explicit
+           tap-to-continue state instead of sitting on a fake "waiting"
+           (see sessionConfirmed / enterAwaitingTap below). */
       var recog = null;
       var sessionState = "idle"; /* idle | starting | active | stopping */
       var sessionStartedAt = 0;
@@ -1344,8 +1389,25 @@
       var lastErrorCode = "";
       var sessionGotResult = false;
       var resumeOnVisible = false;
+      /* Gesture-gate detection (WebKit): iOS Safari lets a tap start
+         recognition, but a programmatic start() after a sentence often
+         never fires onstart/onerror/onend — the session just sits dead
+         while the UI says "waiting". Every launch therefore records
+         whether it came from a user gesture and whether ANY event ever
+         confirmed it alive; an unconfirmed non-gesture launch is judged
+         blocked and flips the UI into tap-to-continue mode instead of
+         looping restarts behind a fake "waiting" label. This is pure
+         behaviour detection — no UA sniffing — so browsers that allow
+         auto-restart keep the seamless flow untouched. */
+      var awaitingTap = false;
+      var sessionConfirmed = false;
+      var sessionFromGesture = false;
+      var autoThrowCount = 0;
+      var sessionLastConfirmAt = 0; /* last onstart/onresult/onerror/onaudiostart — 0 = never confirmed */
 
       function noteHearing() {
+        sessionConfirmed = true;
+        sessionLastConfirmAt = Date.now();
         lastEventAt = Date.now();
         if (!state.hearing) {
           state.hearing = true;
@@ -1384,6 +1446,7 @@
       }
       function tripBreaker(code) {
         desiredListening = false;
+        awaitingTap = false;
         state.listening = false;
         state.hearing = false;
         window.clearTimeout(hearingTimer);
@@ -1399,22 +1462,47 @@
         consecutiveDead += 1;
         if (consecutiveDead >= 4 && desiredListening) tripBreaker(code || lastErrorCode);
       }
-      function scheduleRelaunch(delay) {
+      /* Auto-restart judged blocked: stop pretending to listen and ask
+         for a tap. The next mic tap is a real user gesture, which is
+         exactly what WebKit requires to start recognition again. */
+      function enterAwaitingTap() {
+        desiredListening = false;
+        awaitingTap = true;
+        state.listening = false;
+        state.hearing = false;
+        window.clearTimeout(hearingTimer);
         window.clearTimeout(relaunchTimer);
-        relaunchTimer = window.setTimeout(function () {
-          if (desiredListening && sessionState === "idle") launchSession();
-        }, delay);
+        killSession();
+        interimText = "";
+        state.interim = "";
+        updateMicUI();
+        renderStream();
       }
-      function launchSession() {
+      function scheduleRelaunch(delay, fromGesture) {
+        window.clearTimeout(relaunchTimer);
+        /* iOS WebKit: never call start() synchronously inside onend —
+           defer every relaunch, and give a non-gesture relaunch at
+           least ~350ms so the previous session has fully released the
+           microphone before the brand-new instance starts. */
+        var wait = fromGesture ? delay : Math.max(delay, 350);
+        relaunchTimer = window.setTimeout(function () {
+          if (desiredListening && sessionState === "idle" && !recog) launchSession(!!fromGesture);
+        }, wait);
+      }
+      function launchSession(fromGesture) {
         if (!desiredListening || sessionState !== "idle") return;
         var Ctor = getSRCtor();
         if (!Ctor) { desiredListening = false; state.listening = false; updateMicUI(); return; }
         var rec;
         try { rec = new Ctor(); } catch (e) {
+          if (!fromGesture) { enterAwaitingTap(); return; }
           registerDeadSession("");
           if (desiredListening) scheduleRelaunch(600);
           return;
         }
+        sessionConfirmed = false;
+        sessionLastConfirmAt = 0;
+        sessionFromGesture = !!fromGesture;
         rec.lang = SRC_LANG[state.direction];
         try { rec.continuous = false; } catch (e) {}
         rec.interimResults = true;
@@ -1423,15 +1511,20 @@
         lastErrorCode = "";
         rec.onstart = function () {
           if (recog !== rec) return;
+          sessionConfirmed = true;
+          sessionLastConfirmAt = Date.now();
+          autoThrowCount = 0;
           sessionState = "active";
           lastEventAt = Date.now();
           updateMicUI();
         };
-        rec.onaudiostart = function () { if (recog === rec) lastEventAt = Date.now(); };
+        rec.onaudiostart = function () { if (recog === rec) { sessionConfirmed = true; sessionLastConfirmAt = Date.now(); lastEventAt = Date.now(); } };
         rec.onspeechstart = function () { if (recog === rec) noteHearing(); };
         rec.onspeechend = function () { if (recog === rec) lastEventAt = Date.now(); };
         rec.onresult = function (ev) {
           if (recog !== rec) return;
+          sessionConfirmed = true;
+          sessionLastConfirmAt = Date.now();
           sessionGotResult = true;
           consecutiveDead = 0;
           noteHearing();
@@ -1458,9 +1551,18 @@
         rec.onerror = function (ev) {
           if (recog !== rec) return;
           var code = (ev && ev.error) || "unknown";
+          sessionLastConfirmAt = Date.now();
           lastErrorCode = code;
           lastEventAt = Date.now();
-          if (code === "not-allowed") {
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            if (!sessionFromGesture) {
+              /* A non-gesture start() refused with not-allowed is the
+                 WebKit gesture gate, not a permission denial — the user
+                 already granted the mic. Ask for a tap instead of
+                 showing a misleading "not authorized" alert. */
+              enterAwaitingTap();
+              return;
+            }
             desiredListening = false;
             state.listening = false;
             state.hearing = false;
@@ -1479,12 +1581,23 @@
           recog = null;
           sessionState = "idle";
           var livedMs = Date.now() - sessionStartedAt;
+          var wasConfirmed = sessionConfirmed;
+          var wasGesture = sessionFromGesture;
           var errCountsDead = !!lastErrorCode && lastErrorCode !== "no-speech" && lastErrorCode !== "aborted";
           if (!sessionGotResult && errCountsDead && livedMs < 1500) {
             registerDeadSession(lastErrorCode);
           }
           if (!desiredListening) { updateMicUI(); renderStream(); return; }
-          scheduleRelaunch(lastErrorCode === "network" ? 900 : 250);
+          if (!wasConfirmed && !wasGesture) {
+            /* This auto-restart ended without ever confirming it was
+               alive — WebKit silently swallowed it. Don't loop more
+               invisible restarts; ask for a tap. */
+            enterAwaitingTap();
+            return;
+          }
+          /* Deferred (never synchronous inside onend) and always a
+             brand-new instance — see scheduleRelaunch/launchSession. */
+          scheduleRelaunch(lastErrorCode === "network" ? 900 : 350);
         };
         recog = rec;
         sessionState = "starting";
@@ -1496,10 +1609,19 @@
           /* start() throws when the previous session has not fully
              released the microphone yet — the old build swallowed this
              and sat dead on "waiting" forever. Drop the instance and
-             retry shortly instead. */
+             retry shortly instead. On a non-gesture launch, repeated
+             throws mean the browser is refusing programmatic starts:
+             after the second one, stop retrying invisibly and ask for
+             a tap. */
           if (recog === rec) recog = null;
           rec.onresult = null; rec.onerror = null; rec.onend = null; rec.onstart = null;
           sessionState = "idle";
+          if (!sessionFromGesture) {
+            autoThrowCount += 1;
+            if (autoThrowCount >= 2) { enterAwaitingTap(); return; }
+            if (desiredListening) scheduleRelaunch(500);
+            return;
+          }
           registerDeadSession("");
           if (desiredListening) scheduleRelaunch(500);
         }
@@ -1541,7 +1663,7 @@
         renderStream();
         updateMicUI();
       }
-      function startListening() {
+      function startListening(fromGesture) {
         if (!srSupported) return;
         hideDockAlert();
         killSession();
@@ -1549,15 +1671,47 @@
         lastChangeAt = 0;
         state.interim = "";
         consecutiveDead = 0;
+        autoThrowCount = 0;
         lastErrorCode = "";
+        awaitingTap = false;
         desiredListening = true;
         state.listening = true;
-        launchSession();
+        launchSession(!!fromGesture);
         updateMicUI();
         renderStream();
       }
+      /* FULL reset + fresh restart, used when the user taps the mic
+         while it is ON (the recovery path for a stuck session): tear
+         the recognizer down completely (handlers nulled, abort()
+         called, InvalidStateError ignored), clear every pending timer
+         and all counters/flags, then start over from this tap — a real
+         user gesture, which is what WebKit requires. */
+      function resetAndRestartListening() {
+        window.clearTimeout(relaunchTimer);
+        window.clearTimeout(hearingTimer);
+        killSession();
+        sessionState = "idle";
+        sessionConfirmed = false;
+        sessionLastConfirmAt = 0;
+        sessionGotResult = false;
+        consecutiveDead = 0;
+        autoThrowCount = 0;
+        lastErrorCode = "";
+        lastCommit = { text: "", at: 0 };
+        lastChangeAt = 0;
+        sessionStartedAt = 0;
+        lastEventAt = 0;
+        interimText = "";
+        state.interim = "";
+        state.hearing = false;
+        awaitingTap = false;
+        desiredListening = false;
+        state.listening = false;
+        startListening(true);
+      }
       function stopListening() {
         desiredListening = false;
+        awaitingTap = false;
         resumeOnVisible = false;
         state.listening = false;
         state.hearing = false;
@@ -1576,30 +1730,41 @@
           els.iosHint.hidden = false;
           els.dockStatus.textContent = "打字輸入，或用鍵盤聽寫";
           els.commitBtn.hidden = true;
+          els.resumeBtn.hidden = true;
           return;
         }
         els.micBtn.hidden = false;
         els.iosHint.hidden = true;
         els.micBtn.classList.toggle("recording", state.listening);
+        els.micBtn.classList.toggle("needs-tap", awaitingTap);
         els.micBtn.setAttribute("aria-pressed", state.listening ? "true" : "false");
-        els.micBtn.setAttribute("aria-label", state.listening ? "停止辨識" : "開始辨識");
+        els.micBtn.setAttribute("aria-label", awaitingTap ? "點一下繼續辨識" : (state.listening ? "重置並重新開始辨識" : "開始辨識"));
         els.micIcon.innerHTML = state.listening
           ? '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>'
           : '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>';
-        els.dockStatus.textContent = state.listening
-          ? (state.hearing ? "正在聽" + (state.direction === "zh2ja" ? "中文" : "日文") + "…" : "等待說話…")
-          : "打字輸入，或按麥克風說話";
+        els.dockStatus.textContent = awaitingTap
+          ? "點一下麥克風繼續說下一句"
+          : (state.listening
+            ? (state.hearing ? "正在聽" + (state.direction === "zh2ja" ? "中文" : "日文") + "…" : "等待說話…")
+            : "打字輸入，或按麥克風說話");
         els.commitBtn.hidden = !(state.listening && state.interim);
+        els.resumeBtn.hidden = !awaitingTap;
       }
       els.micBtn.addEventListener("click", function () {
-        if (state.listening) stopListening(); else startListening();
+        if (awaitingTap) { startListening(true); return; }
+        if (state.listening) { resetAndRestartListening(); return; }
+        startListening(true);
       });
+      els.resumeBtn.addEventListener("click", function () { startListening(true); });
       els.commitBtn.addEventListener("click", function () { settleInterim(); });
       /* Watchdog + silence-settle, checked twice a second:
          - interim unchanged for a while = sentence done: commit it and
            cycle the session so the next sentence starts clean;
-         - a session stuck in "starting" for over 4s never confirmed its
-           start: kill it, count it dead, relaunch;
+         - a session stuck in "starting" with zero confirming events
+           never actually started: a gesture-started one counts toward
+           the dead-session breaker, while an auto-restart stuck the
+           same way is judged gesture-blocked and switches the UI to
+           tap-to-continue (see enterAwaitingTap);
          - a session open but totally silent for 9s with no result and no
            onend is a zombie (mobile WebKit drops sessions silently):
            restart it — this does not count toward the breaker, since a
@@ -1612,8 +1777,25 @@
           var idleMs = now - lastChangeAt;
           if (idleMs > (/[。！？.!?…~]$/.test(text) ? 900 : 1400)) { settleInterim(); return; }
         }
-        if (sessionState === "starting" && now - sessionStartedAt > 4000) {
+        if ((sessionState === "starting" || sessionState === "active") && !sessionLastConfirmAt && now - sessionStartedAt > 2500) {
+          /* No onstart/onresult/onerror/onaudiostart at all within
+             2.5s of launch while we still want to listen: this session
+             never actually started (WebKit silently swallowed it).
+             Don't sit on a fake "waiting" — flip to the explicit
+             tap-to-continue state; the next tap is a real gesture and
+             does a full reset + fresh start. */
           killSession();
+          enterAwaitingTap();
+          return;
+        } else if (sessionState === "starting" && now - sessionStartedAt > (sessionFromGesture ? 4000 : 2000)) {
+          /* No onstart and no event at all within the window: the start
+             never took effect. A tap-started session gets the breaker
+             treatment; an auto-restart that stayed silent was almost
+             certainly swallowed by the WebKit gesture gate — switch to
+             tap-to-continue instead of retrying behind "waiting". */
+          var wasGestureStart = sessionFromGesture;
+          killSession();
+          if (!wasGestureStart) { enterAwaitingTap(); return; }
           registerDeadSession(lastErrorCode);
           if (desiredListening) scheduleRelaunch(400);
         } else if (sessionState === "active" && !text && !state.hearing && now - lastEventAt > 9000) {
@@ -1629,11 +1811,16 @@
           if (desiredListening) { stopListening(); resumeOnVisible = true; }
         } else if (resumeOnVisible) {
           resumeOnVisible = false;
-          startListening();
+          /* Not a user gesture: if this browser refuses programmatic
+             starts, the confirmation check flips the UI to
+             tap-to-continue rather than reviving a dead mic. */
+          startListening(false);
         }
       });
 
       /* ============ init ============ */
+      var buildVersionEl = $("build-version");
+      if (buildVersionEl) buildVersionEl.textContent = APP_BUILD;
       if ("speechSynthesis" in window) {
         loadVoices();
         if (typeof window.speechSynthesis.addEventListener === "function") {

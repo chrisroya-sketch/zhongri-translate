@@ -143,6 +143,10 @@
         display: inline-block; border-radius: 999px; background: var(--surface-alt);
         padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; color: var(--dim);
       }
+      .shared-badge {
+        display: inline-block; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+        padding: 0.05rem 0.5rem; font-weight: 700; font-size: 0.75rem; margin-left: 0.4rem; vertical-align: 0.1rem;
+      }
       .edit-box { margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
       .edit-box label { font-size: 0.875rem; font-weight: 700; display: block; }
       .edit-box textarea {
@@ -396,6 +400,11 @@
           <p class="alert" id="gloss-error" role="alert" hidden></p>
           <div class="list" id="glossary-list"></div>
         </div>
+        <div class="section">
+          <h2>共通詞彙</h2>
+          <p class="sub">所有裝置共用的詞彙，開啟時自動從共通池同步下來，翻譯時會和上面的本機詞彙一起套用。新增詞彙時也會上傳到共通池；共通詞只能由擁有者在 Supabase 後台修改或刪除，這裡不能刪。</p>
+          <div class="list" id="shared-glossary-list"></div>
+        </div>
         <p class="maker">製作者：羅亞</p>
       </section>
 
@@ -415,6 +424,16 @@
         </div>
 
         <div class="section">
+          <h2>共通學習</h2>
+          <div class="setting-row">
+            <span class="flex1">分享修正到共通池</span>
+            <button type="button" class="switch" id="switch-share" role="switch" aria-checked="true" aria-label="分享修正到共通池"><span class="knob"></span></button>
+          </div>
+          <p class="sub">預設開啟。你親手改過的譯文（修正）會上傳到共通池，讓所有裝置下次翻譯同一句時直接用正確版本；上傳前會先把原文裡連續的數字（金額、數量、日期）遮成 *，不記錄任何身分資訊。關閉後，修正只留在這台裝置。</p>
+          <p class="sub">詞彙共通：開啟時自動下載共通詞彙合併使用；你在詞彙頁新增的詞也會上傳到共通池。共通詞彙與修正內容由擁有者在 Supabase 後台（Table Editor）統一管理、修改與刪除，App 內不能刪除共通詞。</p>
+        </div>
+
+        <div class="section">
           <h2>使用方式</h2>
           <div class="info-card" style="margin-top:0.5rem;">
             <ul>
@@ -424,8 +443,9 @@
               <li>iPhone 說話輸入改用鍵盤聽寫：點下方置中的聽寫鈕（或直接點輸入框）喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字會進到輸入框；確認後按送出，就會自動判斷中文／日文並直接翻譯。iOS 上不再使用網頁語音辨識，以系統聽寫的穩定度為主。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-20-web6</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
-              <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。</li>
+              <li>版本標記：<span id="build-version">2026-12-20-web7</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
+              <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
             </ul>
           </div>
@@ -439,6 +459,7 @@
               <li>翻譯走免費公開服務，需要網路；服務忙碌或當日額度用完時會顯示錯誤訊息，稍後再試即可。</li>
               <li>打字輸入會自動判斷中文／日文，不用先選方向；只有麥克風說話辨識需要先用切換鈕選好要聽的語言。純代號或數字（沒有中日文字）會照切換鈕目前的方向翻譯。</li>
               <li>朗讀用裝置內建聲音，腔調與數量依裝置而定。</li>
+              <li>共通池同步需要網路；離線或同步失敗時會自動只用這台裝置的本機詞彙與修正，翻譯照常進行，不會跳錯誤。沒傳成功的詞彙或修正會先排隊，下次開啟時自動補傳。</li>
             </ul>
           </div>
         </div>
@@ -531,7 +552,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-20-web6";
+      var APP_BUILD = "2026-12-20-web7";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -574,7 +595,7 @@
 
       /* ============ state ============ */
       var settings = Object.assign(
-        { autoPlay: false, voice: "f-gentle", tone: "polite" },
+        { autoPlay: false, voice: "f-gentle", tone: "polite", shareCorrections: true },
         lsGet("tzw-settings", {})
       );
       var state = {
@@ -583,6 +604,8 @@
         conversations: lsGet("tzw-conversations", []),
         currentId: lsGet("tzw-current", null),
         glossary: lsGet("tzw-glossary", []),
+        sharedGlossary: [],      /* glossary rows pulled from the shared pool */
+        sharedCorrections: [],   /* correction rows pulled from the shared pool */
         pending: [],
         listening: false,
         hearing: false,
@@ -598,6 +621,114 @@
       function saveConversations() { lsSet("tzw-conversations", state.conversations); lsSet("tzw-current", state.currentId); }
       function saveGlossary() { lsSet("tzw-glossary", state.glossary); }
       function saveSettings() { lsSet("tzw-settings", settings); }
+
+      /* ============ shared pool (Supabase REST, publishable key) ============ */
+      /* The publishable key is designed to be embedded in clients; the
+         pool's row policies let this key only SELECT and INSERT —
+         edits/deletes are owner-only in the Supabase dashboard.
+         Every sync failure degrades silently to local-only behaviour:
+         nothing here may throw into, block, or error the translation
+         flow. Uploads that fail are queued in localStorage and retried
+         on the next launch. */
+      var SUPABASE_URL = "https://qmdgncsmulkctquaavua.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_ZZhXw4J7TG7YJfzge8_26g_MgviM03L";
+      var localCorrections = lsGet("tzw-corrections", []);
+      if (!Array.isArray(localCorrections)) localCorrections = [];
+      var uploadQueue = lsGet("tzw-upload-queue", []);
+      if (!Array.isArray(uploadQueue)) uploadQueue = [];
+      var sbFlushing = false;
+      function saveQueue() { lsSet("tzw-upload-queue", uploadQueue); }
+      function saveLocalCorrections() { lsSet("tzw-corrections", localCorrections); }
+      /* Mask every run of digits (amounts, quantities, dates) before a
+         sentence leaves the device as a shared correction source. */
+      function maskDigits(text) {
+        return String(text == null ? "" : text).replace(/[0-9０-９]+/g, "*");
+      }
+      function sbRequest(path, method, body) {
+        try {
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, 10000) : 0;
+          var headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+          var opts = { method: method || "GET", headers: headers };
+          if (body != null) {
+            headers["Content-Type"] = "application/json";
+            headers.Prefer = "return=minimal";
+            opts.body = JSON.stringify(body);
+          }
+          if (ctrl) opts.signal = ctrl.signal;
+          return fetch(SUPABASE_URL + "/rest/v1/" + path, opts).then(
+            function (res) { if (ctrl) window.clearTimeout(timer); return res; },
+            function () { if (ctrl) window.clearTimeout(timer); return null; }
+          );
+        } catch (e) { return Promise.resolve(null); }
+      }
+      function enqueueUpload(table, row) {
+        uploadQueue.push({ table: table, row: row });
+        saveQueue();
+        flushUploadQueue();
+      }
+      function flushUploadQueue() {
+        if (sbFlushing || !uploadQueue.length) return;
+        sbFlushing = true;
+        var item = uploadQueue[0];
+        sbRequest(item.table, "POST", item.row).then(function (res) {
+          sbFlushing = false;
+          /* 409 = the row is already in the pool (unique zh+ja) — that
+             is success for our purposes; drop it so the queue drains. */
+          if (res && (res.ok || res.status === 409)) {
+            uploadQueue.shift();
+            saveQueue();
+            flushUploadQueue();
+          }
+          /* any other failure: keep the item queued for next launch */
+        });
+      }
+      function syncShared() {
+        try {
+          sbRequest("glossary?select=zh,ja,note&order=created_at.asc", "GET").then(function (res) {
+            if (!res || !res.ok) return null;
+            return res.json();
+          }).then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            state.sharedGlossary = rows.filter(function (r) { return r && r.zh && r.ja; });
+            if (state.tab === "glossary") renderGlossary();
+          }).catch(function () { /* stay local-only */ });
+          sbRequest("corrections?select=direction,source_masked,wrong,corrected&order=created_at.desc&limit=500", "GET").then(function (res) {
+            if (!res || !res.ok) return null;
+            return res.json();
+          }).then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            state.sharedCorrections = rows.filter(function (r) {
+              return r && (r.direction === "zh2ja" || r.direction === "ja2zh") && r.source_masked != null && r.wrong && r.corrected;
+            });
+          }).catch(function () { /* stay local-only */ });
+          flushUploadQueue();
+        } catch (e) { /* sync is best-effort only */ }
+      }
+      /* Known-bad translations are replaced by the corrected version:
+         shared pool first, this device's own learned corrections last
+         (the device owner's latest edit wins). */
+      function applyCorrections(translated, direction, sourceText) {
+        var masked = maskDigits(sourceText);
+        var out = translated;
+        state.sharedCorrections.concat(localCorrections).forEach(function (c) {
+          if (c.direction === direction && c.source_masked === masked && c.wrong === out) out = c.corrected;
+        });
+        return out;
+      }
+      /* The glossary form takes 原詞/指定譯法 in either order; work out
+         which side is Chinese and which is Japanese for the pool's
+         zh/ja columns. Returns null when neither side is detectable —
+         the term then stays local-only. */
+      function splitZhJa(src, tgt) {
+        var dSrc = detectTypedDirection(src);
+        if (dSrc === "zh2ja") return { zh: src, ja: tgt };
+        if (dSrc === "ja2zh") return { zh: tgt, ja: src };
+        var dTgt = detectTypedDirection(tgt);
+        if (dTgt === "ja2zh") return { zh: src, ja: tgt };
+        if (dTgt === "zh2ja") return { zh: tgt, ja: src };
+        return null;
+      }
       function currentConv() {
         if (!state.currentId) return null;
         return state.conversations.find(function (c) { return c.id === state.currentId; }) || null;
@@ -666,9 +797,24 @@
       function applyGlossary(text, direction) {
         var map = [];
         var out = text;
+        /* Local terms first, then the shared pool's — both are matched
+           against the source text and restored after translation. */
+        var terms = [];
         state.glossary.forEach(function (term) {
-          var from = direction === "zh2ja" ? term.source : term.target;
-          var to = direction === "zh2ja" ? term.target : term.source;
+          terms.push({
+            from: direction === "zh2ja" ? term.source : term.target,
+            to: direction === "zh2ja" ? term.target : term.source
+          });
+        });
+        state.sharedGlossary.forEach(function (term) {
+          terms.push({
+            from: direction === "zh2ja" ? term.zh : term.ja,
+            to: direction === "zh2ja" ? term.ja : term.zh
+          });
+        });
+        terms.forEach(function (term) {
+          var from = term.from;
+          var to = term.to;
           if (!from || !to) return;
           if (out.indexOf(from) < 0) return;
           var token = "ZXGLOSS" + map.length + "ZX";
@@ -774,7 +920,8 @@
         }
         return attempt(0).then(function (translated) {
           var restored = restoreGlossary(restoreCodes(translated, prot.map), prepared.map);
-          return { translation: applyTone(restored.text.trim(), direction), glossaryApplied: restored.applied };
+          var finalText = applyCorrections(applyTone(restored.text.trim(), direction), direction, rawText);
+          return { translation: finalText, glossaryApplied: restored.applied };
         }).catch(function (err) {
           if (err && err.message === "QUOTA") {
             throw new Error("免費翻譯服務目前忙碌或今日額度已用完，請稍後再試一次。");
@@ -933,6 +1080,7 @@
         voiceSelect: $("voice-select"), voiceList: $("voice-list"),
         historyList: $("history-list"), historyError: $("history-error"),
         glossaryList: $("glossary-list"), glossError: $("gloss-error"),
+        sharedGlossaryList: $("shared-glossary-list"), shareSwitch: $("switch-share"),
         toneRow: $("tone-row"), toneHint: $("tone-hint"), deviceInfo: $("device-info")
       };
 
@@ -1110,12 +1258,26 @@
         els.toneHint.textContent = tone.hint;
         if (!state.glossary.length) {
           els.glossaryList.innerHTML = '<p class="status-line">尚無詞彙。先加幾個店名、人名，翻譯會更貼近你的用法。</p>';
+        } else {
+          els.glossaryList.innerHTML = state.glossary.map(function (t) {
+            return '<div class="term-row"><p class="term-main">' + esc(t.source) + ' <span class="arrow">→</span> <span class="tgt">' + esc(t.target) + "</span>" +
+              (t.note ? '<span class="term-note">' + esc(t.note) + "</span>" : "") +
+              '</p><button type="button" class="icon-btn danger" data-del-term="' + t.id + '" aria-label="刪除詞彙">' + ICON.trash + "</button></div>";
+          }).join("");
+        }
+        renderSharedGlossary();
+      }
+      function renderSharedGlossary() {
+        if (!els.sharedGlossaryList) return;
+        if (!state.sharedGlossary.length) {
+          els.sharedGlossaryList.innerHTML = '<p class="status-line">尚無共通詞彙（或目前離線，開啟時會再同步）。</p>';
           return;
         }
-        els.glossaryList.innerHTML = state.glossary.map(function (t) {
-          return '<div class="term-row"><p class="term-main">' + esc(t.source) + ' <span class="arrow">→</span> <span class="tgt">' + esc(t.target) + "</span>" +
+        els.sharedGlossaryList.innerHTML = state.sharedGlossary.map(function (t) {
+          return '<div class="term-row"><p class="term-main">' + esc(t.zh) + ' <span class="arrow">→</span> <span class="tgt">' + esc(t.ja) + "</span>" +
+            '<span class="shared-badge">共通</span>' +
             (t.note ? '<span class="term-note">' + esc(t.note) + "</span>" : "") +
-            '</p><button type="button" class="icon-btn danger" data-del-term="' + t.id + '" aria-label="刪除詞彙">' + ICON.trash + "</button></div>";
+            "</p></div>";
         }).join("");
       }
       function renderVoiceOptions() {
@@ -1139,6 +1301,7 @@
       function renderSettings() {
         els.autoplay1.setAttribute("aria-checked", settings.autoPlay ? "true" : "false");
         els.autoplay2.setAttribute("aria-checked", settings.autoPlay ? "true" : "false");
+        if (els.shareSwitch) els.shareSwitch.setAttribute("aria-checked", settings.shareCorrections ? "true" : "false");
       }
       function renderDirection() {
         els.dirZh.setAttribute("aria-pressed", state.direction === "zh2ja" ? "true" : "false");
@@ -1186,6 +1349,13 @@
       }
       els.autoplay1.addEventListener("click", toggleAutoPlay);
       els.autoplay2.addEventListener("click", toggleAutoPlay);
+      if (els.shareSwitch) {
+        els.shareSwitch.addEventListener("click", function () {
+          settings.shareCorrections = !settings.shareCorrections;
+          saveSettings();
+          renderSettings();
+        });
+      }
       els.voiceSelect.addEventListener("change", function () {
         settings.voice = els.voiceSelect.value;
         saveSettings();
@@ -1263,12 +1433,28 @@
           var taT = $("edit-trans-" + segId);
           var valT = taT ? taT.value.trim() : "";
           if (!valT) { seg.error = "譯文不能是空白。"; renderStream(); return; }
+          var oldTranslation = seg.translation;
           seg.translation = valT;
           seg.error = "";
           state.editSeg = null;
           conv.updatedAt = new Date().toISOString();
           saveConversations();
           renderStream();
+          /* A hand edit is a learned correction: remember it on this
+             device, and (unless the user turned sharing off) queue it
+             for the shared pool with the source's digits masked and no
+             identity attached. Upload failure never blocks the edit. */
+          if (valT !== oldTranslation) {
+            var corr = {
+              direction: seg.direction,
+              source_masked: maskDigits(seg.original),
+              wrong: oldTranslation,
+              corrected: valT
+            };
+            localCorrections.push(corr);
+            saveLocalCorrections();
+            if (settings.shareCorrections) enqueueUpload("corrections", corr);
+          }
         } else if (action === "save-original") {
           var taO = $("edit-orig-" + segId);
           var valO = taO ? taO.value.trim() : "";
@@ -1337,6 +1523,11 @@
         $("gloss-src").value = ""; $("gloss-tgt").value = ""; $("gloss-note").value = "";
         els.glossError.hidden = true;
         renderGlossary();
+        /* Mirror the new term into the shared pool so every device
+           picks it up. Local save already happened; a failed upload
+           just stays queued and retries on the next launch. */
+        var zhJa = splitZhJa(src, tgt);
+        if (zhJa) enqueueUpload("glossary", { zh: zhJa.zh, ja: zhJa.ja, note: note || null });
       });
       function showGlossError(msg) { els.glossError.textContent = msg; els.glossError.hidden = false; }
       els.glossaryList.addEventListener("click", function (e) {
@@ -2011,6 +2202,9 @@
       renderGlossary();
       updateMicUI();
       setTab("interpreter");
+      /* Shared pool: pull glossary + corrections and retry any queued
+         uploads. Fire-and-forget — failures stay silent and local. */
+      syncShared();
     </script>
   </body>
 </html>

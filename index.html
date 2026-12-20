@@ -707,16 +707,17 @@
       }
       function translateText(rawText, direction) {
         var prepared = applyGlossary(rawText, direction);
+        var prot = protectCodes(prepared.text);
         var pairs = API_PAIRS[direction];
         function attempt(idx) {
-          return translateWithPair(prepared.text, pairs[idx]).catch(function (err) {
+          return translateWithPair(prot.text, pairs[idx]).catch(function (err) {
             if (err && err.message === "QUOTA") throw err;
             if (idx + 1 < pairs.length) return attempt(idx + 1);
             throw err;
           });
         }
         return attempt(0).then(function (translated) {
-          var restored = restoreGlossary(translated, prepared.map);
+          var restored = restoreGlossary(restoreCodes(translated, prot.map), prepared.map);
           return { translation: applyTone(restored.text.trim(), direction), glossaryApplied: restored.applied };
         }).catch(function (err) {
           if (err && err.message === "QUOTA") {
@@ -724,6 +725,130 @@
           }
           throw new Error("翻譯服務連線失敗，請確認網路後再試一次。");
         });
+      }
+
+      /* ============ machine-code normalization （台號/區/倉代號） ============ */
+      /* Spoken machine/zone/warehouse codes are normalized BEFORE
+         translation, and protected from the translation service so they
+         survive verbatim. A letter reading is only converted when it is
+         immediately followed by a number, 區， 倉庫， 倉， or is part of a
+         "letter ~ letter 區" range — ordinary words containing the same
+         characters （勾子， 朱紅， 批發…) are never touched.
+         The 勾→J / 朱→D nicknames are Chinese-only: Chinese mode applies
+         Chinese letter readings + nicknames; Japanese mode applies only
+         katakana letter readings (Japanese speakers say ジェー/ディー). */
+      var ZH_READINGS = [
+        ["達布溜", "W"], ["艾克斯", "X"], ["艾尺", "H"], ["艾奇", "H"],
+        ["艾弗", "F"], ["艾勒", "L"], ["艾姆", "M"], ["艾斯", "S"], ["阿爾", "R"],
+        ["欸", "A"], ["誒", "A"], ["逼", "B"], ["西", "C"], ["迪", "D"], ["朱", "D"],
+        ["伊", "E"], ["基", "G"], ["愛", "I"], ["勾", "J"], ["傑", "J"],
+        ["凱", "K"], ["恩", "N"], ["歐", "O"], ["批", "P"], ["丘", "Q"],
+        ["提", "T"], ["優", "U"], ["微", "V"], ["歪", "Y"], ["賊", "Z"]
+      ];
+      var JA_READINGS = [
+        ["ダブリュー", "W"], ["エックス", "X"], ["エイチ", "H"], ["エッチ", "H"],
+        ["ジェー", "J"], ["ジェイ", "J"],
+        ["エー", "A"], ["エイ", "A"], ["ビー", "B"], ["シー", "C"], ["ディー", "D"],
+        ["イー", "E"], ["エフ", "F"], ["ジー", "G"], ["アイ", "I"], ["ケー", "K"],
+        ["エル", "L"], ["エム", "M"], ["エヌ", "N"], ["オー", "O"], ["ピー", "P"],
+        ["キュー", "Q"], ["アール", "R"], ["エス", "S"], ["ティー", "T"], ["ユー", "U"],
+        ["ブイ", "V"], ["ヴィー", "V"], ["ワイ", "Y"], ["ゼット", "Z"], ["ゼッド", "Z"]
+      ];
+      function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+      function readingLookup(mode) {
+        var m = {};
+        (mode === "zh" ? ZH_READINGS : JA_READINGS).forEach(function (p) {
+          if (!(p[0] in m)) m[p[0]] = p[1];
+        });
+        return m;
+      }
+      function tokenAlt(mode) {
+        var keys = (mode === "zh" ? ZH_READINGS : JA_READINGS).map(function (p) { return p[0]; });
+        keys.sort(function (a, b) { return b.length - a.length; });
+        return keys.map(escRe).join("|") + "|[A-Za-z]";
+      }
+      var SPOKEN_DIGITS = { "零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+      function parseSpokenNumber(s, mode) {
+        if (mode === "ja") s = s.split("ゼロ").join("零");
+        s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+        if (/^[0-9]+$/.test(s)) return parseInt(s, 10);
+        if (s.indexOf("十") >= 0) {
+          var parts = s.split("十");
+          var tens = parts[0] ? (SPOKEN_DIGITS[parts[0]] || 0) : 1;
+          var ones = parts[1] ? (SPOKEN_DIGITS[parts[1]] || 0) : 0;
+          return tens * 10 + ones;
+        }
+        var digits = "";
+        for (var i = 0; i < s.length; i++) {
+          var d = SPOKEN_DIGITS[s.charAt(i)];
+          if (d == null) return null;
+          digits += String(d);
+        }
+        return digits ? parseInt(digits, 10) : null;
+      }
+      function normalizeCodes(text, mode) {
+        var lookup = readingLookup(mode);
+        var alt = tokenAlt(mode);
+        var zone = mode === "zh" ? "區" : "(?:區|区)";
+        var numPat = mode === "zh"
+          ? "(?:[0-9０-９]{1,2}|[零〇一二三四五六七八九十]{1,3})"
+          : "(?:ゼロ|[0-9０-９]{1,2}|[〇一二三四五六七八九十]{1,3})";
+        var connector = mode === "zh" ? "(?:到|～|~|〜)" : "(?:から|～|~|〜)";
+        /* In a Chinese range like 欸到一區 (A~E區), the second letter E
+           （伊） is often transcribed as its homophone 一 — allow it as
+           the second range endpoint only. */
+        var rangeAlt = mode === "zh" ? alt + "|一" : alt;
+        var re = new RegExp(
+          "(" + alt + ")\\s*(?:" +
+            connector + "\\s*(" + rangeAlt + ")\\s*" + zone + "|" +
+            "(" + numPat + ")(?![0-9０-９零〇一二三四五六七八九十])|" +
+            zone + "|倉庫|倉)",
+          "g"
+        );
+        return text.replace(re, function (m, t1, t2, numStr) {
+          var L1 = lookup[t1] || (t1.length === 1 ? t1.toUpperCase() : null);
+          if (!L1) return m;
+          if (t2) {
+            var L2 = t2 === "一" ? "E" : (lookup[t2] || (t2.length === 1 ? t2.toUpperCase() : null));
+            if (!L2) return m;
+            return L1 + "~" + L2 + (/区$/.test(m) ? "区" : "區");
+          }
+          if (numStr) {
+            var n = parseSpokenNumber(numStr, mode);
+            if (n == null || n > 99) return m;
+            return L1 + (n < 10 ? "0" + n : "" + n);
+          }
+          var suffix = m.slice(m.indexOf(t1) + t1.length).replace(/\s/g, "");
+          return L1 + suffix;
+        });
+      }
+      /* Placeholder-protect normalized codes during translation (same
+         trick as the glossary): A01-style codes, range codes, and the
+         letter of a letter+區/倉 code are swapped for tokens and put
+         back afterwards, so the service cannot rewrite them. The 區/倉
+         suffix itself is left in the text and translated normally. */
+      function protectCodes(text) {
+        var map = [];
+        function stash(m) {
+          var token = "ZXTAG" + map.length + "ZX";
+          map.push({ token: token, replacement: m });
+          return " " + token + " ";
+        }
+        var out = text
+          .replace(/[A-Z]~[A-Z](?=區|区)/g, stash)
+          .replace(/[A-Z][0-9][0-9]/g, stash)
+          .replace(/[A-Z](?=倉庫|倉|區|区)/g, stash);
+        return { text: out, map: map };
+      }
+      function restoreCodes(translated, map) {
+        var out = translated;
+        map.forEach(function (entry) {
+          out = out.replace(new RegExp(entry.token, "gi"), entry.replacement);
+        });
+        if (map.length) {
+          out = out.replace(/([A-Z0-9~])\s+(區|区|倉庫|倉)/g, "$1$2").replace(/ {2,}/g, " ");
+        }
+        return out;
       }
 
       /* ============ icons (inline SVG strings) ============ */
@@ -846,6 +971,11 @@
       function processSentence(text, direction) {
         var trimmed = (text || "").trim();
         if (!trimmed) return;
+        /* Normalize spoken machine/zone codes (J05, C區, A~E區, P倉…)
+           before the sentence is stored or translated. Chinese source
+           uses Chinese readings + 勾/朱 nicknames; Japanese source uses
+           katakana readings only. */
+        trimmed = normalizeCodes(trimmed, direction === "zh2ja" ? "zh" : "ja");
         var tempId = ++tempCounter;
         state.pending.push({ tempId: tempId, original: trimmed, direction: direction, stage: "busy", error: "" });
         stick = true;
@@ -1179,19 +1309,57 @@
         return w.SpeechRecognition || w.webkitSpeechRecognition || null;
       }
       var srSupported = getSRCtor() !== null;
+
+      /* Session engine — rewritten after the "stuck on 等待說話" reports.
+         The old build ran one continuous=true session; on mobile WebKit
+         and Chrome/Android that mode silently stops delivering results
+         after the first sentence or two, start() failures were swallowed
+         by an empty catch, and the failure breaker only armed while zero
+         results had ever arrived — so once one sentence succeeded, a dead
+         recognizer sat on "waiting" forever with no error and no recovery.
+         This engine instead:
+         - runs one utterance per session (continuous=false) with a fresh
+           recognizer instance per session;
+         - only starts a session after the previous one has fully ended
+           (onend), and retries start() failures instead of swallowing them;
+         - has a watchdog that detects zombie sessions (started but never
+           confirmed, or open but totally silent with no onend — iOS WebKit
+           drops sessions without firing onend) and restarts them;
+         - counts instantly-dying sessions and, after several in a row,
+           stops the mic and tells the user how to recover (tap the mic to
+           retry, or use keyboard dictation) instead of looping silently;
+         - pauses when the page is hidden (screen lock / app switch kills
+           mobile recognition sessions) and resumes when visible again. */
       var recog = null;
+      var sessionState = "idle"; /* idle | starting | active | stopping */
+      var sessionStartedAt = 0;
+      var lastEventAt = 0;
       var desiredListening = false;
       var interimText = "";
       var lastChangeAt = 0;
       var lastCommit = { text: "", at: 0 };
       var hearingTimer = 0;
-      var srHealth = { results: 0, restarts: 0, lastError: "", startedAt: 0 };
+      var relaunchTimer = 0;
+      var consecutiveDead = 0;
+      var lastErrorCode = "";
+      var sessionGotResult = false;
+      var resumeOnVisible = false;
 
       function noteHearing() {
-        state.hearing = true;
+        lastEventAt = Date.now();
+        if (!state.hearing) {
+          state.hearing = true;
+          var dot = els.stream.querySelector(".live-dot");
+          if (dot) dot.classList.add("on");
+          updateMicUI();
+        }
         window.clearTimeout(hearingTimer);
-        hearingTimer = window.setTimeout(function () { state.hearing = false; renderStream(); }, 1400);
-        renderStream();
+        hearingTimer = window.setTimeout(function () {
+          state.hearing = false;
+          var dot2 = els.stream.querySelector(".live-dot");
+          if (dot2) dot2.classList.remove("on");
+          updateMicUI();
+        }, 1400);
       }
       function commitUtterance(raw) {
         var text = (raw || "").trim();
@@ -1204,38 +1372,68 @@
         state.interim = "";
         processSentence(text, state.direction);
       }
+      function killSession() {
+        window.clearTimeout(relaunchTimer);
+        if (!recog) { sessionState = "idle"; return; }
+        var r = recog;
+        recog = null;
+        sessionState = "idle";
+        r.onresult = null; r.onerror = null; r.onend = null;
+        r.onstart = null; r.onaudiostart = null; r.onspeechstart = null; r.onspeechend = null;
+        try { r.abort(); } catch (e) {}
+      }
       function tripBreaker(code) {
         desiredListening = false;
         state.listening = false;
         state.hearing = false;
-        teardownRecog();
+        window.clearTimeout(hearingTimer);
+        killSession();
+        interimText = "";
+        state.interim = "";
         updateMicUI();
         renderStream();
-        showDockAlert("語音辨識啟動了，卻一直沒有回傳任何文字" + (code ? "（辨識器錯誤：" + code + "）" : "") + "。請改用打字輸入，或用鍵盤上的麥克風聽寫。");
+        showDockAlert("語音辨識一直啟動失敗" + (code ? "（辨識器錯誤：" + code + "）" : "") + "，已先停止麥克風。點麥克風可以再試一次；若還是失敗，請改用打字，或用鍵盤上的麥克風聽寫。");
         els.input.focus();
       }
-      function teardownRecog() {
-        if (!recog) return;
-        var r = recog;
-        recog = null;
-        r.onresult = null; r.onerror = null; r.onend = null;
-        r.onstart = null; r.onaudiostart = null; r.onspeechstart = null; r.onspeechend = null;
-        try { r.stop(); } catch (e) {}
+      function registerDeadSession(code) {
+        consecutiveDead += 1;
+        if (consecutiveDead >= 4 && desiredListening) tripBreaker(code || lastErrorCode);
       }
-      function launchRecognition() {
+      function scheduleRelaunch(delay) {
+        window.clearTimeout(relaunchTimer);
+        relaunchTimer = window.setTimeout(function () {
+          if (desiredListening && sessionState === "idle") launchSession();
+        }, delay);
+      }
+      function launchSession() {
+        if (!desiredListening || sessionState !== "idle") return;
         var Ctor = getSRCtor();
-        if (!Ctor) return;
-        teardownRecog();
-        var rec = new Ctor();
+        if (!Ctor) { desiredListening = false; state.listening = false; updateMicUI(); return; }
+        var rec;
+        try { rec = new Ctor(); } catch (e) {
+          registerDeadSession("");
+          if (desiredListening) scheduleRelaunch(600);
+          return;
+        }
         rec.lang = SRC_LANG[state.direction];
-        rec.continuous = true;
+        try { rec.continuous = false; } catch (e) {}
         rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        rec.onaudiostart = function () { noteHearing(); };
-        rec.onspeechstart = function () { noteHearing(); };
-        rec.onspeechend = function () { state.hearing = false; };
+        try { rec.maxAlternatives = 1; } catch (e) {}
+        sessionGotResult = false;
+        lastErrorCode = "";
+        rec.onstart = function () {
+          if (recog !== rec) return;
+          sessionState = "active";
+          lastEventAt = Date.now();
+          updateMicUI();
+        };
+        rec.onaudiostart = function () { if (recog === rec) lastEventAt = Date.now(); };
+        rec.onspeechstart = function () { if (recog === rec) noteHearing(); };
+        rec.onspeechend = function () { if (recog === rec) lastEventAt = Date.now(); };
         rec.onresult = function (ev) {
-          srHealth.results += 1;
+          if (recog !== rec) return;
+          sessionGotResult = true;
+          consecutiveDead = 0;
           noteHearing();
           var interim = "";
           var finalText = null;
@@ -1245,75 +1443,130 @@
             if (r.isFinal) finalText = (finalText || "") + r[0].transcript;
             else interim += r[0].transcript;
           }
-          if (finalText != null) {
+          if (finalText != null && finalText.trim()) {
             commitUtterance(finalText);
+            interimText = "";
+            state.interim = "";
             renderStream();
-          }
-          if (interim) {
+          } else if (interim) {
             if (interim !== interimText) { interimText = interim; lastChangeAt = Date.now(); }
             state.interim = interim;
-            renderStream();
+            renderInterim();
           }
           updateMicUI();
         };
         rec.onerror = function (ev) {
+          if (recog !== rec) return;
           var code = (ev && ev.error) || "unknown";
-          srHealth.lastError = code;
-          if (code === "not-allowed" || code === "service-not-allowed") {
+          lastErrorCode = code;
+          lastEventAt = Date.now();
+          if (code === "not-allowed") {
             desiredListening = false;
             state.listening = false;
             state.hearing = false;
+            killSession();
             updateMicUI();
             renderStream();
             showDockAlert("麥克風未授權：請允許瀏覽器使用麥克風，再重新開始辨識。");
           } else if (code === "audio-capture" || code === "language-not-supported") {
             tripBreaker(code);
           }
+          /* no-speech / aborted / network / service-not-allowed: the
+             session ends right after this; onend decides the restart. */
         };
         rec.onend = function () {
-          if (!desiredListening) return;
-          if (srHealth.results === 0) {
-            srHealth.restarts += 1;
-            if (srHealth.restarts >= 5 && Date.now() - srHealth.startedAt > 10000) {
-              tripBreaker(srHealth.lastError);
-              return;
-            }
+          if (recog !== rec) return;
+          recog = null;
+          sessionState = "idle";
+          var livedMs = Date.now() - sessionStartedAt;
+          var errCountsDead = !!lastErrorCode && lastErrorCode !== "no-speech" && lastErrorCode !== "aborted";
+          if (!sessionGotResult && errCountsDead && livedMs < 1500) {
+            registerDeadSession(lastErrorCode);
           }
-          window.setTimeout(function () { if (desiredListening) launchRecognition(); }, 250);
+          if (!desiredListening) { updateMicUI(); renderStream(); return; }
+          scheduleRelaunch(lastErrorCode === "network" ? 900 : 250);
         };
         recog = rec;
-        try { rec.start(); } catch (e) {}
+        sessionState = "starting";
+        sessionStartedAt = Date.now();
+        lastEventAt = Date.now();
+        try {
+          rec.start();
+        } catch (e) {
+          /* start() throws when the previous session has not fully
+             released the microphone yet — the old build swallowed this
+             and sat dead on "waiting" forever. Drop the instance and
+             retry shortly instead. */
+          if (recog === rec) recog = null;
+          rec.onresult = null; rec.onerror = null; rec.onend = null; rec.onstart = null;
+          sessionState = "idle";
+          registerDeadSession("");
+          if (desiredListening) scheduleRelaunch(500);
+        }
+      }
+      function renderInterim() {
+        /* Interim results arrive several times a second; rebuilding the
+           whole stream each time starves the main thread on phones.
+           Update the live card in place when it exists. */
+        var liveText = els.stream.querySelector(".live-text");
+        if (liveText) {
+          liveText.textContent = state.interim;
+          var dot = els.stream.querySelector(".live-dot");
+          if (dot) dot.classList.toggle("on", state.hearing);
+        } else {
+          renderStream();
+        }
+      }
+      function endCurrentSession() {
+        if (!recog || sessionState === "stopping") return;
+        sessionState = "stopping";
+        try { recog.abort(); } catch (e) {}
+        /* onend stays attached and drives the relaunch. */
+      }
+      function settleInterim() {
+        var text = interimText.trim();
+        if (!text) return;
+        commitUtterance(text);
+        renderStream();
+        if (desiredListening) endCurrentSession();
       }
       function restartRecognition() {
         interimText = "";
         lastChangeAt = 0;
         state.interim = "";
-        teardownRecog();
-        if (desiredListening) launchRecognition();
+        if (desiredListening) {
+          if (sessionState === "active" || sessionState === "starting") endCurrentSession();
+          else scheduleRelaunch(100);
+        }
         renderStream();
         updateMicUI();
       }
       function startListening() {
         if (!srSupported) return;
         hideDockAlert();
+        killSession();
         interimText = "";
         lastChangeAt = 0;
-        srHealth = { results: 0, restarts: 0, lastError: "", startedAt: Date.now() };
+        state.interim = "";
+        consecutiveDead = 0;
+        lastErrorCode = "";
         desiredListening = true;
         state.listening = true;
-        launchRecognition();
+        launchSession();
         updateMicUI();
         renderStream();
       }
       function stopListening() {
         desiredListening = false;
+        resumeOnVisible = false;
         state.listening = false;
         state.hearing = false;
         window.clearTimeout(hearingTimer);
+        window.clearTimeout(relaunchTimer);
         if (interimText.trim()) commitUtterance(interimText);
         interimText = "";
         state.interim = "";
-        teardownRecog();
+        killSession();
         updateMicUI();
         renderStream();
       }
@@ -1341,24 +1594,44 @@
       els.micBtn.addEventListener("click", function () {
         if (state.listening) stopListening(); else startListening();
       });
-      els.commitBtn.addEventListener("click", function () {
-        if (interimText.trim()) {
-          commitUtterance(interimText);
-          restartRecognition();
+      els.commitBtn.addEventListener("click", function () { settleInterim(); });
+      /* Watchdog + silence-settle, checked twice a second:
+         - interim unchanged for a while = sentence done: commit it and
+           cycle the session so the next sentence starts clean;
+         - a session stuck in "starting" for over 4s never confirmed its
+           start: kill it, count it dead, relaunch;
+         - a session open but totally silent for 9s with no result and no
+           onend is a zombie (mobile WebKit drops sessions silently):
+           restart it — this does not count toward the breaker, since a
+           long-lived session proves the engine itself works. */
+      window.setInterval(function () {
+        if (!desiredListening) return;
+        var now = Date.now();
+        var text = interimText.trim();
+        if (text && lastChangeAt) {
+          var idleMs = now - lastChangeAt;
+          if (idleMs > (/[。！？.!?…~]$/.test(text) ? 900 : 1400)) { settleInterim(); return; }
+        }
+        if (sessionState === "starting" && now - sessionStartedAt > 4000) {
+          killSession();
+          registerDeadSession(lastErrorCode);
+          if (desiredListening) scheduleRelaunch(400);
+        } else if (sessionState === "active" && !text && !state.hearing && now - lastEventAt > 9000) {
+          killSession();
+          if (desiredListening) scheduleRelaunch(300);
+        }
+      }, 500);
+      /* Screen lock / app switch: mobile browsers kill the recognition
+         session without telling the page. Stop cleanly on hide and
+         resume on show, instead of returning to a dead mic. */
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          if (desiredListening) { stopListening(); resumeOnVisible = true; }
+        } else if (resumeOnVisible) {
+          resumeOnVisible = false;
+          startListening();
         }
       });
-      /* Silence-settle: interim unchanged for a while = sentence done. */
-      window.setInterval(function () {
-        if (!state.listening) return;
-        var text = interimText.trim();
-        if (!text || !lastChangeAt) return;
-        var idle = Date.now() - lastChangeAt;
-        var endsSentence = /[。！？.!?…~]$/.test(text);
-        if (idle > (endsSentence ? 900 : 1400)) {
-          commitUtterance(text);
-          restartRecognition();
-        }
-      }, 350);
 
       /* ============ init ============ */
       if ("speechSynthesis" in window) {

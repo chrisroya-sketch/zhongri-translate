@@ -370,7 +370,7 @@
             </span>
             <select class="voice-select" id="voice-select" aria-label="朗讀聲音"></select>
           </div>
-          <p class="build-tag">版本 <span id="build-version-top">2026-12-22-web17</span></p>
+          <p class="build-tag">版本 <span id="build-version-top">2026-12-22-web18</span></p>
           <h1 class="conv-title" id="conv-title">新對話 — 輸入文字就會自動建立</h1>
         </div>
         <div class="stream" id="stream"></div>
@@ -457,7 +457,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-22-web17</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-22-web18</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -573,7 +573,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-22-web17";
+      var APP_BUILD = "2026-12-22-web18";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -2277,7 +2277,11 @@
       var stream = {
         connecting: false, active: false, begun: false,
         ws: null, media: null, ctx: null, source: null, proc: null, gain: null,
-        retries: 0, intentionalStop: true, lastActivity: 0, lastLang: ""
+        retries: 0, intentionalStop: true, lastActivity: 0, lastLang: "",
+        /* web18 usage logging: per-connection billing meter. openedAt
+           is stamped in ws.onopen; usageLogged is the idempotency flag
+           so one connection can never be logged twice. */
+        usageOpenedAt: 0, usageLogged: false
       };
       var iosUseDictation = false; /* session-only fallback choice */
       /* web15: AssemblyAI end_of_turn finals are stashed here and
@@ -2341,7 +2345,49 @@
           try { ctx.close(); } catch (e) {}
         }
       }
+      /* web18: connection-usage logging. AssemblyAI bills by
+         connection-open time, so when a streaming connection ends we
+         record its open→close duration (whole seconds, minimum 1) in
+         the shared Supabase usage_log table; the daily quota report
+         reads from there. IDEMPOTENT per connection: the
+         usageLogged flag is set before sending, so the stop button,
+         visibilitychange, the 60s silence guard, an error drop,
+         ws.onclose and page unload may all call this and still
+         produce exactly one row per connection. The POST reuses the
+         shared-pool constants and header style (SUPABASE_URL /
+         SUPABASE_KEY above) and goes out with keepalive so it can
+         still leave while the page is closing (sendBeacon cannot
+         carry the apikey header, so it is not used). SILENT
+         DEGRADATION: everything is wrapped in try/catch, rejections
+         are swallowed, there is no retry and no UI — a missing
+         usage_log table or a dead network must never disturb
+         recognition or translation. Streaming path only: the
+         built-in webkitSpeechRecognition flow never calls this. */
+      function logStreamUsage() {
+        try {
+          if (!stream.usageOpenedAt || stream.usageLogged) return;
+          stream.usageLogged = true;
+          var seconds = Math.max(1, Math.round((Date.now() - stream.usageOpenedAt) / 1000));
+          stream.usageOpenedAt = 0;
+          fetch(SUPABASE_URL + "/rest/v1/usage_log", {
+            method: "POST",
+            keepalive: true,
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: "Bearer " + SUPABASE_KEY,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ seconds: seconds, source: "ios-web" })
+          }).then(function () {}, function () {});
+        } catch (e) { /* usage logging must never surface an error */ }
+      }
       function closeStreamSocket() {
+        /* Every local teardown path funnels through here (stop key,
+           tab hidden, 60s silence, retry teardown): log the closing
+           connection's usage first — ws.onclose is detached below,
+           so it cannot be relied on to do it. */
+        logStreamUsage();
         var ws = stream.ws;
         stream.ws = null;
         if (!ws) return;
@@ -2493,6 +2539,14 @@
           var ws = new WebSocket(url);
           ws.binaryType = "arraybuffer";
           stream.ws = ws;
+          ws.onopen = function () {
+            if (stream.ws !== ws) return;
+            /* web18: the billing meter starts when the socket is
+               actually open; a fresh connection gets a fresh
+               idempotency flag. */
+            stream.usageOpenedAt = Date.now();
+            stream.usageLogged = false;
+          };
           ws.onmessage = function (ev) {
             if (stream.ws !== ws) return;
             /* ANY incoming stream message — Begin, an interim or final
@@ -2549,7 +2603,14 @@
             }
           };
           ws.onerror = function () { if (stream.ws === ws && !stream.intentionalStop) streamRetryOrFail(); };
-          ws.onclose = function () { if (stream.ws === ws && !stream.intentionalStop) streamRetryOrFail(); };
+          ws.onclose = function () {
+            /* Server-side / network close: log this connection's
+               usage even when the close was intentional and no retry
+               follows (idempotent — closeStreamSocket may already
+               have logged it). */
+            if (stream.ws === ws) logStreamUsage();
+            if (stream.ws === ws && !stream.intentionalStop) streamRetryOrFail();
+          };
         }).catch(function () {
           if (!stream.intentionalStop && state.listening) streamRetryOrFail();
         });
@@ -2805,6 +2866,14 @@
           startListening(false);
         }
       });
+      /* web18: page close / teardown while a stream is still open —
+         no stop path runs, so log the connection's usage straight
+         from here. logStreamUsage uses a keepalive fetch, which the
+         browser still delivers while the page is going away, and its
+         per-connection flag keeps this from double-logging a session
+         that already ended through a normal stop. */
+      window.addEventListener("pagehide", function () { logStreamUsage(); });
+      window.addEventListener("beforeunload", function () { logStreamUsage(); });
 
       /* ============ init ============ */
       var buildVersionEl = $("build-version");

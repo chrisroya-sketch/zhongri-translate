@@ -105,6 +105,7 @@
         border-radius: 999px; padding: 0.3rem 0.5rem; font-size: 0.875rem; min-height: 2.25rem;
       }
       .conv-title { margin-top: 0.5rem; font-size: 1rem; font-weight: 700; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .build-tag { margin-top: 0.3rem; font-size: 0.75rem; font-weight: 700; color: var(--dim); letter-spacing: 0.03em; }
 
       /* ---------- cards ---------- */
       .stream { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
@@ -369,6 +370,7 @@
             </span>
             <select class="voice-select" id="voice-select" aria-label="朗讀聲音"></select>
           </div>
+          <p class="build-tag">版本 <span id="build-version-top">2026-12-21-web16</span></p>
           <h1 class="conv-title" id="conv-title">新對話 — 輸入文字就會自動建立</h1>
         </div>
         <div class="stream" id="stream"></div>
@@ -439,8 +441,8 @@
 
         <div class="section">
           <h2>語音引擎</h2>
-          <p class="sub">斷句判斷（web15 改機制，不再只是調秒數）：辨識器——不管是伺服器還是瀏覽器內建——回報「這段講完了」時，程式只會先把文字收著，不會直接送出翻譯；要等真的靜默滿約 5 秒、期間沒有再傳回任何新的辨識結果，才把整句送翻。中途停頓一下想事情、講長一點的內容、或語速偏慢，都不會再被約 1 秒的停頓切斷先翻。想馬上翻，按「翻這句」或停止鈕就會立刻送出已收到的部分。</p>
-          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。伺服器端的最長靜默也同步放寬到 5 秒，伺服器先切出的段落會在程式端先收著合併，一樣等靜默夠久才送翻。</p>
+          <p class="sub">斷句判斷（web15 改機制，不再只是調秒數；web16 把等待調回約 2.6 秒）：辨識器——不管是伺服器還是瀏覽器內建——回報「這段講完了」時，程式只會先把文字收著，不會直接送出翻譯；要等真的靜默滿約 2.6 秒、期間沒有再傳回任何新的辨識結果，才把整句送翻。中途停頓一下想事情、講長一點的內容、或語速偏慢，都不會再被約 1 秒的停頓切斷先翻。想馬上翻，按「翻這句」或停止鈕就會立刻送出已收到的部分。</p>
+          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。伺服器端的最長靜默同步設為約 2.6 秒，伺服器先切出的段落會在程式端先收著合併，一樣等靜默夠久才送翻。</p>
           <p class="sub">連線計費提醒：串流辨識依連線時間計費（目前使用 US$50 試用額度）。按停止鈕、切換分頁或切到其他 App、靜默 60 秒，都會自動關閉連線並停掉麥克風，不再計費。連線失敗會自動重新領取通行證重試 2 次，仍失敗會提示改用鍵盤聽寫備援（點輸入框，再按鍵盤上的麥克風圖示說話）。</p>
           <p class="sub">其他裝置（Android／桌面 Chrome）維持瀏覽器內建辨識，不經過伺服器、不產生費用。</p>
         </div>
@@ -455,7 +457,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-21-web15</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-21-web16</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -571,7 +573,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-21-web15";
+      var APP_BUILD = "2026-12-21-web16";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -1823,7 +1825,10 @@
          sentence are (a) SENTENCE_SILENCE_MS of true silence since
          the last result change, (b) the「翻這句」button, and
          (c) the stop button flushing what was heard. */
-      var SENTENCE_SILENCE_MS = 5000;
+      /* web16: user verdict on web15 — mechanism works, but 5s felt
+         too long; tuned to 2.6s (midpoint of the requested
+         2.5–2.7s). Stash-only mechanism unchanged. */
+      var SENTENCE_SILENCE_MS = 2600;
       var finalBuffer = "";
       var lastChangeAt = 0;
       function liveBufferText() { return (finalBuffer + interimText).trim(); }
@@ -2268,7 +2273,10 @@
          rule as the built-in engine's finalBuffer. */
       var streamPendingText = "";
       var streamLastTurnAt = 0;
-      var STREAM_HOLD_MS = 2000;
+      /* web16: hold watchdog set to 2600ms, same as
+         SENTENCE_SILENCE_MS — a stashed server turn is committed
+         only after 2.6s with no new Turn at all. */
+      var STREAM_HOLD_MS = 2600;
       function hideStreamFallback() { var b = $("stream-fallback-bar"); if (b) b.hidden = true; }
       function fetchStreamToken() {
         return fetch(STREAM_TOKEN_URL, {
@@ -2441,18 +2449,21 @@
              after well under a second of silence, so a mid-sentence
              pause — or a long sentence with natural breaths in it —
              got finalized and translated in pieces.
-             max_turn_silence=5000 caps how long silence may run
+             max_turn_silence caps how long silence may run
              before a turn is forced final, and
-             min_end_of_turn_silence_when_confident=2500 raises the
-             confident-path silence floor, so a 3–4s thinking pause
-             no longer cuts the sentence. (web14 had 4500/2000.)
+             min_end_of_turn_silence_when_confident sets the
+             confident-path silence floor. (web14 had 4500/2000,
+             web15 had 5000/2500; web16 aligns both paths to the
+             user's chosen ~2.6s: max 2600, confident floor 1200 —
+             the app-side 2600ms hold watchdog is what actually
+             governs when the stashed sentence is sent.)
              web13 slow-speech guard: end_of_turn_confidence_threshold
              is lowered to 0.4 (the factory default is higher). With
              slow speech, inter-word pauses used to let the model end
              a turn "confidently" well before max_turn_silence; at 0.4
              it only takes that early-exit path when it is much more
              certain the turn is over, and otherwise waits out the
-             full 5000ms. These are PER-TURN (sentence) settings only
+             full 2600ms. These are PER-TURN (sentence) settings only
              — the 60s no-activity session close below is a separate
              billing guard and is untouched.
              web15: even a server-finalized turn is no longer sent
@@ -2465,7 +2476,7 @@
           var url = "wss://streaming.assemblyai.com/v3/ws?token=" + encodeURIComponent(bundle.token) +
             "&speech_model=assemblyai-stt-3-7-realtime&sample_rate=16000&encoding=pcm_s16le" +
             "&language_detection=true&language_codes=" + encodeURIComponent(langCode) +
-            "&max_turn_silence=5000&min_end_of_turn_silence_when_confident=2500&end_of_turn_confidence_threshold=0.4";
+            "&max_turn_silence=2600&min_end_of_turn_silence_when_confident=1200&end_of_turn_confidence_threshold=0.4";
           var ws = new WebSocket(url);
           ws.binaryType = "arraybuffer";
           stream.ws = ws;
@@ -2785,6 +2796,8 @@
       /* ============ init ============ */
       var buildVersionEl = $("build-version");
       if (buildVersionEl) buildVersionEl.textContent = APP_BUILD;
+      var buildVersionTopEl = $("build-version-top");
+      if (buildVersionTopEl) buildVersionTopEl.textContent = APP_BUILD;
       if ("speechSynthesis" in window) {
         loadVoices();
         if (typeof window.speechSynthesis.addEventListener === "function") {

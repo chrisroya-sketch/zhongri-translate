@@ -421,8 +421,8 @@
             <button type="button" class="switch" id="switch-autoplay-2" role="switch" aria-checked="false" aria-label="翻譯完成自動朗讀"><span class="knob"></span></button>
           </div>
           <p class="sub">預設關閉。關閉時，每句旁邊的喇叭按鈕隨時可以手動朗讀。</p>
-          <h3 style="margin-top:1rem;font-size:1rem;">聲音（男聲・女聲各三種語氣）</h3>
-          <p class="sub">使用裝置內建語音，依聲音名稱與音高／語速組合成語氣；裝置提供的聲音越多，男女聲越準。</p>
+          <h3 style="margin-top:1rem;font-size:1rem;">聲音</h3>
+          <p class="sub">就分女聲、男聲兩種，使用裝置內建語音，程式會依聲音名稱挑對應的男女聲。裝置若只有一種聲音，會用音高調整近似另一種；想聽到真正的男聲，可到裝置的語音設定裡下載男聲語音包，程式會自動改用。</p>
           <div class="list" id="voice-list"></div>
           <p class="tone-hint" id="device-info"></p>
         </div>
@@ -454,7 +454,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-21-web10</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-21-web11</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -570,7 +570,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-21-web10";
+      var APP_BUILD = "2026-12-21-web11";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -600,13 +600,13 @@
         { id: "formal", label: "正式敬語", hint: "近似調整：句尾「です」改為「でございます」、「お願いします」改為「お願い申し上げます」。更完整的敬語請人工確認。" },
         { id: "casual", label: "輕鬆口語", hint: "近似調整：句尾「です／でした」改為「だ／だった」、「ではありません」改為「じゃない」。動詞活用無法自動轉換，效果有限。" }
       ];
+      /* Just two voices: 女聲 / 男聲. pitch is only a fallback — when
+         the device has no voice of the chosen gender, the pitch is
+         shifted to approximate it; a real matching voice speaks at
+         its natural pitch (see speak()). */
       var VOICE_PRESETS = [
-        { id: "f-gentle", label: "女聲・溫和", gender: "female", pitch: 1.1, rate: 1.0 },
-        { id: "f-bright", label: "女聲・明快", gender: "female", pitch: 1.28, rate: 1.07 },
-        { id: "f-calm", label: "女聲・沉穩", gender: "female", pitch: 0.98, rate: 0.93 },
-        { id: "m-steady", label: "男聲・沉穩", gender: "male", pitch: 0.72, rate: 0.96 },
-        { id: "m-bright", label: "男聲・明快", gender: "male", pitch: 0.88, rate: 1.06 },
-        { id: "m-deep", label: "男聲・低沉", gender: "male", pitch: 0.55, rate: 0.9 }
+        { id: "female", label: "女聲", gender: "female", pitch: 1.15, rate: 1.0 },
+        { id: "male", label: "男聲", gender: "male", pitch: 0.72, rate: 1.0 }
       ];
       var FEMALE_HINTS = ["kyoko", "o-ren", "oren", "mei-jia", "meijia", "ting-ting", "tingting", "sin-ji", "sinji", "yuki", "female", "女"];
       var MALE_HINTS = ["otoya", "hattori", "ichiro", "yu-shu", "yushu", "male", "男"];
@@ -665,9 +665,15 @@
 
       /* ============ state ============ */
       var settings = Object.assign(
-        { autoPlay: false, voice: "f-gentle", tone: "polite", shareCorrections: true },
+        { autoPlay: false, voice: "female", tone: "polite", shareCorrections: true },
         lsGet("tzw-settings", {})
       );
+      /* Migrate the old six tone presets (f-gentle / m-deep / …) to
+         the two-voice choice, keeping the gender the user had. */
+      if (settings.voice !== "female" && settings.voice !== "male") {
+        settings.voice = String(settings.voice || "").indexOf("m-") === 0 ? "male" : "female";
+        lsSet("tzw-settings", settings);
+      }
       var state = {
         tab: "interpreter",
         direction: lsGet("tzw-direction", "zh2ja") === "ja2zh" ? "ja2zh" : "zh2ja",
@@ -911,16 +917,17 @@
         } catch (e) { voices = []; }
         renderDeviceInfo();
       }
+      function voiceMatchesGender(voice, gender) {
+        var name = ((voice && voice.name) || "").toLowerCase();
+        if (gender === "male" && name.indexOf("female") >= 0) return false;
+        var hints = gender === "female" ? FEMALE_HINTS : MALE_HINTS;
+        return hints.some(function (h) { return name.indexOf(h) >= 0; });
+      }
       function pickVoice(lang, gender) {
         var prefix = (lang || "").split("-")[0].toLowerCase();
         var inLang = voices.filter(function (v) { return (v.lang || "").replace("_", "-").toLowerCase().indexOf(prefix) === 0; });
         if (!inLang.length) return null;
-        var hints = gender === "female" ? FEMALE_HINTS : MALE_HINTS;
-        var match = inLang.find(function (v) {
-          var name = (v.name || "").toLowerCase();
-          if (gender === "male" && name.indexOf("female") >= 0) return false;
-          return hints.some(function (h) { return name.indexOf(h) >= 0; });
-        });
+        var match = inLang.find(function (v) { return voiceMatchesGender(v, gender); });
         return match || inLang[0] || null;
       }
       function speak(text, lang) {
@@ -933,7 +940,10 @@
           var p = preset();
           var voice = pickVoice(lang, p.gender);
           if (voice) utter.voice = voice;
-          utter.pitch = p.pitch;
+          /* A real voice of the chosen gender speaks at natural
+             pitch; only a mismatched fallback voice gets the pitch
+             shift that approximates 男聲／女聲. */
+          utter.pitch = voice && voiceMatchesGender(voice, p.gender) ? 1.0 : p.pitch;
           utter.rate = p.rate;
           synth.speak(utter);
         } catch (e) { /* TTS unavailable on this device */ }

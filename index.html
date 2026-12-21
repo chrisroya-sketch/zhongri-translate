@@ -439,7 +439,8 @@
 
         <div class="section">
           <h2>語音引擎</h2>
-          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。斷句判斷：說話中間停頓約 4.5 秒，才會判斷一句結束並送出翻譯——講到一半停頓一下想一下、或一次講長一點的內容，不會被中途切斷先翻。語速慢也不容易被搶話：字與字之間停頓稍久，也不會因為語速偏慢就被提早判斷成一句結束。</p>
+          <p class="sub">斷句判斷（web15 改機制，不再只是調秒數）：辨識器——不管是伺服器還是瀏覽器內建——回報「這段講完了」時，程式只會先把文字收著，不會直接送出翻譯；要等真的靜默滿約 5 秒、期間沒有再傳回任何新的辨識結果，才把整句送翻。中途停頓一下想事情、講長一點的內容、或語速偏慢，都不會再被約 1 秒的停頓切斷先翻。想馬上翻，按「翻這句」或停止鈕就會立刻送出已收到的部分。</p>
+          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。伺服器端的最長靜默也同步放寬到 5 秒，伺服器先切出的段落會在程式端先收著合併，一樣等靜默夠久才送翻。</p>
           <p class="sub">連線計費提醒：串流辨識依連線時間計費（目前使用 US$50 試用額度）。按停止鈕、切換分頁或切到其他 App、靜默 60 秒，都會自動關閉連線並停掉麥克風，不再計費。連線失敗會自動重新領取通行證重試 2 次，仍失敗會提示改用鍵盤聽寫備援（點輸入框，再按鍵盤上的麥克風圖示說話）。</p>
           <p class="sub">其他裝置（Android／桌面 Chrome）維持瀏覽器內建辨識，不經過伺服器、不產生費用。</p>
         </div>
@@ -454,7 +455,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-21-web14</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-21-web15</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -570,7 +571,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-21-web14";
+      var APP_BUILD = "2026-12-21-web15";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -1810,7 +1811,22 @@
       var lastEventAt = 0;
       var desiredListening = false;
       var interimText = "";
+      /* web15 — the real fix for "a ~1s pause gets translated":
+         a recognizer "final" is NOT a sentence end. On Android /
+         desktop Chrome the built-in recognizer finalizes after its
+         own ~1s of silence and ends the session; web14 and earlier
+         committed that final immediately (and the watchdog settled
+         any interim after only 900/1400ms), so the AssemblyAI-side
+         silence numbers never governed this path at all. Finals are
+         now STASHED in finalBuffer and accumulated across the
+         auto-restarted sessions; the only exits for a spoken
+         sentence are (a) SENTENCE_SILENCE_MS of true silence since
+         the last result change, (b) the「翻這句」button, and
+         (c) the stop button flushing what was heard. */
+      var SENTENCE_SILENCE_MS = 5000;
+      var finalBuffer = "";
       var lastChangeAt = 0;
+      function liveBufferText() { return (finalBuffer + interimText).trim(); }
       var lastCommit = { text: "", at: 0 };
       var hearingTimer = 0;
       var relaunchTimer = 0;
@@ -1860,6 +1876,7 @@
         if (lastCommit.text === text && now - lastCommit.at < 3000) return;
         lastCommit = { text: text, at: now };
         interimText = "";
+        finalBuffer = "";
         lastChangeAt = 0;
         state.interim = "";
         processSentence(text, state.direction);
@@ -1883,6 +1900,7 @@
         window.clearTimeout(hearingTimer);
         killSession();
         interimText = "";
+        finalBuffer = "";
         state.interim = "";
         updateMicUI();
         renderStream();
@@ -1898,6 +1916,11 @@
          for a tap. The next mic tap is a real user gesture, which is
          exactly what WebKit requires to start recognition again. */
       function enterAwaitingTap() {
+        /* The session is over and cannot be revived without a tap,
+           so any stashed speech is flushed to translation now
+           instead of being dropped (pre-web15 the recognizer's
+           final had already committed it by this point). */
+        var pending = liveBufferText();
         desiredListening = false;
         awaitingTap = true;
         state.listening = false;
@@ -1906,9 +1929,11 @@
         window.clearTimeout(relaunchTimer);
         killSession();
         interimText = "";
+        finalBuffer = "";
         state.interim = "";
         updateMicUI();
         renderStream();
+        if (pending) commitUtterance(pending);
       }
       function scheduleRelaunch(delay, fromGesture) {
         window.clearTimeout(relaunchTimer);
@@ -1969,13 +1994,21 @@
             else interim += r[0].transcript;
           }
           if (finalText != null && finalText.trim()) {
-            commitUtterance(finalText);
+            /* STASH ONLY (web15): the recognizer decided this chunk
+               is final after its own short built-in silence — that
+               must never send anything to translation by itself.
+               Append it to finalBuffer, restart the silence clock,
+               and keep listening; the watchdog commits the whole
+               accumulated sentence only after SENTENCE_SILENCE_MS
+               with no new speech, or the user taps「翻這句」/ stop. */
+            finalBuffer += finalText;
             interimText = "";
-            state.interim = "";
-            renderStream();
+            lastChangeAt = Date.now();
+            state.interim = finalBuffer;
+            renderInterim();
           } else if (interim) {
             if (interim !== interimText) { interimText = interim; lastChangeAt = Date.now(); }
-            state.interim = interim;
+            state.interim = finalBuffer + interim;
             renderInterim();
           }
           updateMicUI();
@@ -2090,7 +2123,7 @@
            browser never fires it, which the watchdog below covers. */
       }
       function settleInterim() {
-        var text = interimText.trim();
+        var text = liveBufferText();
         if (!text) return;
         commitUtterance(text);
         renderStream();
@@ -2098,6 +2131,7 @@
       }
       function restartRecognition() {
         interimText = "";
+        finalBuffer = "";
         lastChangeAt = 0;
         state.interim = "";
         if (desiredListening) {
@@ -2125,6 +2159,7 @@
         hideRecovery();
         killSession();
         interimText = "";
+        finalBuffer = "";
         lastChangeAt = 0;
         state.interim = "";
         consecutiveDead = 0;
@@ -2159,6 +2194,7 @@
         sessionStartedAt = 0;
         lastEventAt = 0;
         interimText = "";
+        finalBuffer = "";
         state.interim = "";
         state.hearing = false;
         awaitingTap = false;
@@ -2179,8 +2215,9 @@
         resumeOnVisible = false;
         state.listening = false;
         state.hearing = false;
-        if (commitInterim && interimText.trim()) commitUtterance(interimText);
+        if (commitInterim && liveBufferText()) commitUtterance(liveBufferText());
         interimText = "";
+        finalBuffer = "";
         state.interim = "";
         lastChangeAt = 0;
         killSession();
@@ -2225,6 +2262,13 @@
         retries: 0, intentionalStop: true, lastActivity: 0, lastLang: ""
       };
       var iosUseDictation = false; /* session-only fallback choice */
+      /* web15: AssemblyAI end_of_turn finals are stashed here and
+         only committed by the watchdog after STREAM_HOLD_MS with no
+         new Turn at all — same "recognizer may stash, never send"
+         rule as the built-in engine's finalBuffer. */
+      var streamPendingText = "";
+      var streamLastTurnAt = 0;
+      var STREAM_HOLD_MS = 2000;
       function hideStreamFallback() { var b = $("stream-fallback-bar"); if (b) b.hidden = true; }
       function fetchStreamToken() {
         return fetch(STREAM_TOKEN_URL, {
@@ -2308,6 +2352,9 @@
         state.hearing = false;
         window.clearTimeout(hearingTimer);
         interimText = "";
+        finalBuffer = "";
+        streamPendingText = "";
+        streamLastTurnAt = 0;
         state.interim = "";
         if (pendingInterim) commitUtterance(pendingInterim);
         updateMicUI();
@@ -2394,27 +2441,31 @@
              after well under a second of silence, so a mid-sentence
              pause — or a long sentence with natural breaths in it —
              got finalized and translated in pieces.
-             max_turn_silence=4500 caps how long silence may run
+             max_turn_silence=5000 caps how long silence may run
              before a turn is forced final, and
-             min_end_of_turn_silence_when_confident=2000 raises the
+             min_end_of_turn_silence_when_confident=2500 raises the
              confident-path silence floor, so a 3–4s thinking pause
-             no longer cuts the sentence. (web13 had 3000/1400; the
-             user still felt roughly a 1s pause getting cut off, so
-             web14 relaxes both.)
+             no longer cuts the sentence. (web14 had 4500/2000.)
              web13 slow-speech guard: end_of_turn_confidence_threshold
              is lowered to 0.4 (the factory default is higher). With
              slow speech, inter-word pauses used to let the model end
              a turn "confidently" well before max_turn_silence; at 0.4
              it only takes that early-exit path when it is much more
              certain the turn is over, and otherwise waits out the
-             full 4500ms. These are PER-TURN (sentence) settings only
+             full 5000ms. These are PER-TURN (sentence) settings only
              — the 60s no-activity session close below is a separate
-             billing guard and is untouched. */
+             billing guard and is untouched.
+             web15: even a server-finalized turn is no longer sent
+             straight to translation — it is stashed in
+             streamPendingText and committed only after
+             STREAM_HOLD_MS with no new Turn (see the watchdog), so
+             a turn the server cut early still merges with speech
+             that resumes right after it. */
           var langCode = state.direction === "zh2ja" ? "zh" : "ja";
           var url = "wss://streaming.assemblyai.com/v3/ws?token=" + encodeURIComponent(bundle.token) +
             "&speech_model=assemblyai-stt-3-7-realtime&sample_rate=16000&encoding=pcm_s16le" +
             "&language_detection=true&language_codes=" + encodeURIComponent(langCode) +
-            "&max_turn_silence=4500&min_end_of_turn_silence_when_confident=2000&end_of_turn_confidence_threshold=0.4";
+            "&max_turn_silence=5000&min_end_of_turn_silence_when_confident=2500&end_of_turn_confidence_threshold=0.4";
           var ws = new WebSocket(url);
           ws.binaryType = "arraybuffer";
           stream.ws = ws;
@@ -2452,13 +2503,22 @@
                  glossary. ja2zh turns are Japanese and must never
                  pass through s2t (it would rewrite Japanese kanji). */
               if (state.direction === "zh2ja") text = s2t(text);
+              streamLastTurnAt = Date.now();
               if (msg.end_of_turn) {
-                if (text) commitUtterance(text);
-                state.interim = "";
-                renderStream();
+                /* STASH ONLY (web15): the server calling this turn
+                   finished must not send it to translation by
+                   itself. It waits in streamPendingText; the
+                   watchdog commits it after STREAM_HOLD_MS with no
+                   new Turn, the stop button flushes it, and speech
+                   resuming in the meantime appends to the same
+                   sentence instead of starting a cut-off one. */
+                if (text) streamPendingText += text;
+                state.interim = streamPendingText;
+                renderInterim();
               } else if (text) {
                 noteHearing();
-                if (text !== state.interim) { state.interim = text; renderInterim(); }
+                var dispText = streamPendingText + text;
+                if (dispText !== state.interim) { state.interim = dispText; renderInterim(); }
               }
             } else if (msg.type === "Termination" || msg.type === "Error") {
               if (!stream.intentionalStop) streamRetryOrFail();
@@ -2475,6 +2535,8 @@
         hideRecovery();
         hideStreamFallback();
         stream.retries = 0;
+        streamPendingText = "";
+        streamLastTurnAt = 0;
         connectStream();
       }
 
@@ -2615,12 +2677,32 @@
           showDockAlert("已 60 秒沒有聽到聲音，自動結束辨識連線（連線期間計費）。要繼續請再按麥克風。");
           return;
         }
+        /* Streaming hold flush (web15): an AssemblyAI end_of_turn is
+           stashed, not committed (see the Turn handler). Once no new
+           Turn — interim or final — has arrived for STREAM_HOLD_MS,
+           the speaker really has paused beyond the server's own
+           finalization, so the stashed sentence goes to translation.
+           Any resumed speech before then keeps accumulating into
+           the same sentence instead of being cut. */
+        if (streamPendingText && streamLastTurnAt && Date.now() - streamLastTurnAt > STREAM_HOLD_MS) {
+          var heldText = streamPendingText;
+          streamPendingText = "";
+          streamLastTurnAt = 0;
+          state.interim = "";
+          commitUtterance(heldText);
+          renderStream();
+          return;
+        }
         if (!desiredListening) return;
         var now = Date.now();
-        var text = interimText.trim();
+        var text = liveBufferText();
         if (text && lastChangeAt) {
-          var idleMs = now - lastChangeAt;
-          if (idleMs > (/[。！？.!?…~]$/.test(text) ? 900 : 1400)) { settleInterim(); return; }
+          /* web15: was 900/1400ms — that WAS the "~1 second and it
+             translates" the user kept feeling, regardless of the
+             AssemblyAI numbers. Now the full SENTENCE_SILENCE_MS
+             must pass with zero result changes before the stashed
+             buffer is committed. */
+          if (now - lastChangeAt > SENTENCE_SILENCE_MS) { settleInterim(); return; }
         }
         if (sessionState === "stopping" && stoppingAt && now - stoppingAt > 3000) {
           /* abort() was called 3s ago and onend never arrived — the

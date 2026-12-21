@@ -439,7 +439,7 @@
 
         <div class="section">
           <h2>語音引擎</h2>
-          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。</p>
+          <p class="sub">iPhone／iPad：伺服器辨識（AssemblyAI 試用額度）。按麥克風鈕時，瀏覽器只負責錄音，聲音即時串流到 AssemblyAI 辨識，不使用 Safari 內建辨識；通行證由你的 Supabase 後端函數核發，真正的 API key 不會進到這支 App。斷句判斷：說話中間停頓約 3 秒，才會判斷一句結束並送出翻譯——講到一半停頓一下想一下、或一次講長一點的內容，不會被中途切斷先翻。</p>
           <p class="sub">連線計費提醒：串流辨識依連線時間計費（目前使用 US$50 試用額度）。按停止鈕、切換分頁或切到其他 App、靜默 60 秒，都會自動關閉連線並停掉麥克風，不再計費。連線失敗會自動重新領取通行證重試 2 次，仍失敗會提示改用鍵盤聽寫備援（點輸入框，再按鍵盤上的麥克風圖示說話）。</p>
           <p class="sub">其他裝置（Android／桌面 Chrome）維持瀏覽器內建辨識，不經過伺服器、不產生費用。</p>
         </div>
@@ -454,7 +454,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-21-web11</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-21-web12</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -570,7 +570,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-21-web11";
+      var APP_BUILD = "2026-12-21-web12";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -2285,12 +2285,19 @@
       }
       /* Streaming stop = hard stop, same semantics as the built-in
          engine's stop key: socket closed, mic tracks stopped, UI back
-         to idle synchronously — nothing waits on the server. */
-      function stopStreaming() {
+         to idle synchronously — nothing waits on the server.
+         flushInterim is set ONLY by the mic-button stop: the user
+         ended the session mid-sentence, so the latest interim the
+         recognizer already heard is committed to translation instead
+         of dropped (once we close, no final Turn will arrive). The
+         billing-guard stops (tab hidden, 60s silence, failure) pass
+         no flag and keep the plain teardown. */
+      function stopStreaming(flushInterim) {
         stream.intentionalStop = true;
         stream.connecting = false;
         stream.active = false;
         stream.begun = false;
+        var pendingInterim = flushInterim ? (state.interim || "").trim() : "";
         var ws = stream.ws;
         if (ws && ws.readyState === 1) {
           try { ws.send(JSON.stringify({ type: "Terminate" })); } catch (e) {}
@@ -2302,6 +2309,7 @@
         window.clearTimeout(hearingTimer);
         interimText = "";
         state.interim = "";
+        if (pendingInterim) commitUtterance(pendingInterim);
         updateMicUI();
         renderStream();
       }
@@ -2380,16 +2388,36 @@
              per AssemblyAI guidance a single language_code is more
              accurate; language_detection stays on so the service still
              reports what it heard (recorded for reference only, it
-             never switches the translation direction). */
+             never switches the translation direction).
+             Turn-finalization tuning (web12): the defaults ended a
+             turn after well under a second of silence, so a mid-
+             sentence pause — or a long sentence with natural breaths
+             in it — got finalized and translated in pieces.
+             max_turn_silence=3000 caps how long silence may run
+             before a turn is forced final, and
+             min_end_of_turn_silence_when_confident=1400 raises the
+             confident-path silence floor, so a 2–3s thinking pause
+             no longer cuts the sentence. These are PER-TURN (sentence)
+             settings only — the 60s no-activity session close below
+             is a separate billing guard and is untouched. */
           var langCode = state.direction === "zh2ja" ? "zh" : "ja";
           var url = "wss://streaming.assemblyai.com/v3/ws?token=" + encodeURIComponent(bundle.token) +
             "&speech_model=assemblyai-stt-3-7-realtime&sample_rate=16000&encoding=pcm_s16le" +
-            "&language_detection=true&language_codes=" + encodeURIComponent(langCode);
+            "&language_detection=true&language_codes=" + encodeURIComponent(langCode) +
+            "&max_turn_silence=3000&min_end_of_turn_silence_when_confident=1400";
           var ws = new WebSocket(url);
           ws.binaryType = "arraybuffer";
           stream.ws = ws;
           ws.onmessage = function (ev) {
             if (stream.ws !== ws) return;
+            /* ANY incoming stream message — Begin, an interim or final
+               Turn, a Termination, even a frame we cannot parse —
+               proves the connection is alive and speech may still be
+               in flight, so it resets the 60s no-activity clock below.
+               Without this, a long turn whose events are not all Turn
+               messages could be misjudged as silence and killed
+               mid-sentence by the billing guard. */
+            stream.lastActivity = Date.now();
             var msg = null;
             try { msg = JSON.parse(ev.data); } catch (e) { return; }
             if (!msg) return;
@@ -2513,8 +2541,10 @@
             return;
           }
           /* Streaming toggle: tapping while live is a hard stop —
-             socket closed, mic tracks stopped, UI idle immediately. */
-          if (stream.active || stream.connecting) { stopStreaming(); return; }
+             socket closed, mic tracks stopped, UI idle immediately.
+             The stop flushes any unfinalized interim into translation
+             so the last half-sentence is not lost. */
+          if (stream.active || stream.connecting) { stopStreaming(true); return; }
           startStreaming();
           return;
         }
@@ -2564,8 +2594,12 @@
            restart it — this does not count toward the breaker, since a
            long-lived session proves the engine itself works. */
       window.setInterval(function () {
-        /* Streaming billing guard: 60s without a single Turn event
-           (silence) ends the session and stops the meter. */
+        /* Streaming billing guard (SESSION idle, not turn
+           finalization): 60s without ANY stream message at all ends
+           the session and stops the meter. lastActivity is refreshed
+           by every incoming message (see ws.onmessage), so a long
+           turn that keeps producing interim events is never mistaken
+           for silence; only a truly dead-quiet connection closes. */
         if (stream.active && stream.lastActivity && Date.now() - stream.lastActivity > 60000) {
           stopStreaming();
           showDockAlert("已 60 秒沒有聽到聲音，自動結束辨識連線（連線期間計費）。要繼續請再按麥克風。");

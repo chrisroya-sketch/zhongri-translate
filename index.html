@@ -370,7 +370,7 @@
             </span>
             <select class="voice-select" id="voice-select" aria-label="朗讀聲音"></select>
           </div>
-          <p class="build-tag">版本 <span id="build-version-top">2026-12-21-web16</span></p>
+          <p class="build-tag">版本 <span id="build-version-top">2026-12-22-web17</span></p>
           <h1 class="conv-title" id="conv-title">新對話 — 輸入文字就會自動建立</h1>
         </div>
         <div class="stream" id="stream"></div>
@@ -457,7 +457,7 @@
               <li>iPhone 說話輸入使用伺服器串流辨識：點下方麥克風鈕開始，說話內容會即時辨識、定稿後自動翻譯（方向依下方「中→日／日→中」切換鈕）；再點一次麥克風鈕停止。辨識中的未定稿文字會先以即時字幕顯示。串流連不上時會自動重試，仍失敗可改用鍵盤聽寫備援：點輸入框喚起鍵盤，再點鍵盤上的麥克風圖示說話，文字進到輸入框後按送出翻譯。</li>
               <li>加入主畫面：用 Safari 開啟本頁，點分享按鈕 →「加入主畫面」，之後就能像 App 一樣全螢幕開啟。</li>
               <li>聆聽中想停下來、或畫面卡在「等待說話」：點一下麥克風鈕（聆聽中顯示停止圖示）就會強制停止並重置介面，不會再停在等待狀態。若辨識被判定卡住，畫面會直接跳出恢復選項，可以按「重新開始辨識」再試一次，或改用打字輸入。</li>
-              <li>版本標記：<span id="build-version">2026-12-21-web16</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
+              <li>版本標記：<span id="build-version">2026-12-22-web17</span>。若這裡顯示的不是這個版本，代表手機還在跑舊的快取版，請把分頁完全關閉後重新開啟連結一次。</li>
               <li>詞彙在「詞彙」頁設定：店名、人名、專有詞指定一次譯法，之後都照你的版本翻。新增的詞會同時上傳到共通池，其他裝置開啟時就會同步到；共通池來的詞會標示「共通」，只能由擁有者在 Supabase 後台修改或刪除。</li>
               <li>你親手改過的譯文會被記住：下次翻到同一句、又出現同一個錯誤譯文時，會直接換成你修正過的版本；開啟「分享修正到共通池」（預設開）時，修正也會上傳共通，上傳前原文裡的數字會先遮成 *。只差數字、日期或台號代號的相似句也會比照套用該筆修正（把譯文裡的數字／代號換成新句的值），卡片會標示「相似修正套用」。</li>
               <li>舊對話都保留在「紀錄」頁，存在這台裝置的瀏覽器裡，換裝置或清除瀏覽資料就不會保留。</li>
@@ -573,7 +573,7 @@
       /* Visible version marker: if the settings page does not show this
          exact string, the phone is still running a cached old build —
          close the tab completely and reopen the link once. */
-      var APP_BUILD = "2026-12-21-web16";
+      var APP_BUILD = "2026-12-22-web17";
       try { console.info("[zhongri-web] build", APP_BUILD); } catch (e) {}
       try {
         /* Tag the URL with ?v=<build> (no reload) so the address the
@@ -1019,6 +1019,19 @@
         return out;
       }
 
+      /* ============ Japanese output cleanup ============ */
+      /* Glossary entries like 廣瀨→廣瀬さん already carry the honorific,
+         and the translation engine often adds its own さん on top,
+         producing 廣瀨さんさん. Collapse any run of repeated さん
+         (with or without half/full-width spaces between them) into a
+         single さん. Japanese output only — Chinese text is never
+         touched. Applied to every machine-produced Japanese result in
+         translateText, before display and before speech. */
+      function dedupeSan(text, direction) {
+        if (direction !== "zh2ja" || !text) return text;
+        return String(text).replace(/さん(?:[\s　]*さん)+/g, "さん");
+      }
+
       /* ============ translation (MyMemory, no key, CORS) ============ */
       function splitChunks(text) {
         if (text.length <= 420) return [text];
@@ -1086,7 +1099,7 @@
         });
         if (!hasExact) {
           var similar = findSimilarCorrection(rawText, direction);
-          if (similar) return Promise.resolve({ translation: similar, glossaryApplied: false, similarApplied: true });
+          if (similar) return Promise.resolve({ translation: dedupeSan(similar, direction), glossaryApplied: false, similarApplied: true });
         }
         var prepared = applyGlossary(rawText, direction);
         var prot = protectCodes(prepared.text);
@@ -1107,7 +1120,7 @@
              (zh2ja) never passes through s2t. */
           if (direction === "ja2zh") translated = s2t(translated);
           var restored = restoreGlossary(restoreCodes(translated, prot.map), prepared.map);
-          var finalText = applyCorrections(applyTone(restored.text.trim(), direction), direction, rawText);
+          var finalText = dedupeSan(applyCorrections(applyTone(restored.text.trim(), direction), direction, rawText), direction);
           return { translation: finalText, glossaryApplied: restored.applied };
         }).catch(function (err) {
           if (err && err.message === "QUOTA") {
